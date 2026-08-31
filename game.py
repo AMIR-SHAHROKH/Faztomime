@@ -1,4 +1,5 @@
 import random
+import time
 from dataclasses import dataclass, field
 from typing import Optional
 import uuid
@@ -200,38 +201,94 @@ WHO_QUESTIONS = [
     "کی بیشتر احتمال داره هر چیزی که بهش بگی رو به خودش نسبت بده؟",
 ]
 
+# ── دکتر فندرسکی: تخصص‌های کاملاً ساختگی ──────────────────
+DR_PROFESSIONS = [
+    "مربی بین‌المللی دستکش گلف",
+    "کارشناس ارشد بوی نان تازه",
+    "مشاور چیدمان دمپایی جلوی در",
+    "متخصص تشخیص خیار تلخ از روی صدا",
+    "طراح صدای بسته شدن درِ یخچال",
+    "ناظر فنی صافی کردن سیم هندزفری",
+    "دکترای شناخت گربه‌های محله",
+    "مربی تنفس هنگام بستن کمربند تنگ",
+    "کارشناس رسمی دادگستری در امور قابلمه",
+    "مدرس فن بیان برای صحبت با راننده تاکسی",
+    "متخصص بازکردن درِ ترشی",
+    "مهندس ارشد جای‌گذاری کوسن روی مبل",
+    "ناظر کیفیت کف صابون",
+    "مشاور انتخاب صندلی در مهمونی",
+    "دکتر تخصصی خواب بعد از ظهر جمعه",
+    "مربی حرفه‌ای پارک دوبل با اعتمادبه‌نفس",
+    "کارشناس تشخیص تقلبی بودن عسل از روی نگاه",
+    "طراح مسیر عبور از وسط جمعیت",
+    "متخصص تا کردن ملحفه کشی",
+    "مدرس هنر سکوت در جلسات کاری",
+    "ناظر عالی بر ترتیب چیدن ظرف تو ماشین ظرفشویی",
+    "کارشناس بوی داخل کمد",
+    "مربی تیم ملی جاخالی دادن به سلام",
+    "دکترای فلسفهٔ صف نانوایی",
+    "متخصص تنظیم شعلهٔ زیر برنج",
+    "مشاور ارشد انتخاب استیکر تلگرام",
+    "طراح لبخند برای عکس دسته‌جمعی",
+    "کارشناس تشخیص کهنه بودن ماست از روی درپوش",
+    "مربی راه رفتن روی زمین خیس",
+    "مدرس نحوهٔ تعارف کردن تا سه بار",
+    "متخصص جمع کردن سیم شارژر",
+    "ناظر فنی محکم بستن درِ ماشین",
+    "کارشناس تشخیص وای‌فای همسایه",
+    "دکتر تخصصی دل‌درد بعد از فست‌فود",
+    "مربی نگه داشتن لیوان چای داغ",
+    "طراح ژست دست هنگام عکس گرفتن",
+    "متخصص بیدار کردن کسی که خودش رو زده به خواب",
+    "مشاور حرفه‌ای انتخاب فیلم برای جمع",
+    "کارشناس ارشد بوق زدن محترمانه",
+    "مدرس هنر ندیدن آشنا تو خیابون",
+    "ناظر کیفیت یخ در فریزر",
+    "متخصص باز کردن گره کیسه‌ی زباله",
+    "مربی جویدن آدامس بدون صدا",
+    "دکترای تشخیص جای پارک از فاصلهٔ دویست متری",
+    "کارشناس رسمی نشستن روی صندلی پلاستیکی",
+    "طراح صدای زنگ گوشی برای ساعت شش صبح",
+    "متخصص حدس زدن وزن هندوانه",
+    "مشاور بین‌المللی گفتن «الو» با لحن درست",
+    "مربی ارشد فوت کردن شمع تولد",
+    "ناظر عالی بر میزان نمکِ کافی",
+    "کارشناس تشخیص دروغ از روی ابرو",
+    "مدرس روش صحیح تکان دادن دست از دور",
+    "متخصص انتخاب گوجه بدون لمس کردن",
+    "دکتر تخصصی خط‌خطی کردن حاشیهٔ دفتر",
+    "مربی حرفه‌ای شمردن پول جلوی بقیه",
+    "طراح ارشد چیدمان مگنت روی یخچال",
+]
+
 MOODS = [
-    # originals
-    {"name": "کنایی",           "emoji": "🙄", "color": "#6366f1"},
-    {"name": "فلرت",            "emoji": "😏", "color": "#ec4899"},
-    {"name": "عصبانی",          "emoji": "😡", "color": "#ef4444"},
-    {"name": "غمگین",           "emoji": "😢", "color": "#3b82f6"},
-    {"name": "هیجان‌زده",       "emoji": "🤩", "color": "#f59e0b"},
-    {"name": "رسمی",            "emoji": "🧐", "color": "#475569"},
-    {"name": "بچگانه",          "emoji": "🍼", "color": "#22c55e"},
-    {"name": "شرور",            "emoji": "😈", "color": "#7c3aed"},
-    # new
-    {"name": "دیوا",            "emoji": "💅", "color": "#e879f9"},
-    {"name": "مست",             "emoji": "🥴", "color": "#84cc16"},
-    {"name": "ترسیده",          "emoji": "😱", "color": "#1e293b"},
-    {"name": "دراماتیک",     "emoji": "🎭", "color": "#db2777"},
-    {"name": "لهجه هندی",       "emoji": "🪷", "color": "#f97316"},
-    {"name": "لهجه روسی",       "emoji": "🥶", "color": "#334155"},
-    {"name": "لهجه عربی",       "emoji": "🫡", "color": "#15803d"},
-    {"name": "لهجه اصفهانی",    "emoji": "🎶", "color": "#0891b2"},
-    {"name": "لهجه شمالی",      "emoji": "🌊", "color": "#0d9488"},
-    {"name": "لهجه سبزواری",    "emoji": "🌾", "color": "#b45309"},
-    # new moods
-    {"name": "رپ‌خوان",         "emoji": "🎤", "color": "#1e1b4b"},
-    {"name": "روبات",           "emoji": "🤖", "color": "#0d3b4f"},
-    {"name": "مغرور",           "emoji": "👑", "color": "#78350f"},
-    {"name": "جن‌زده",          "emoji": "👻", "color": "#2e1065"},
-    {"name": "خوشتیپ",          "emoji": "😎", "color": "#0f172a"},
-    {"name": "گریون",           "emoji": "😭", "color": "#172554"},
-    {"name": "لهجه آذری",       "emoji": "🎺", "color": "#7c2d12"},
-    {"name": "پشیمون",          "emoji": "🫠", "color": "#881337"},
-    {"name": "خواب‌آلود",       "emoji": "🥱", "color": "#292524"},
-    {"name": "پارتی‌باز",       "emoji": "🪩", "color": "#4a044e"},
+    # ── رنگ‌ها با دنیای مخمل و طلا هماهنگ شدن (جواهری، نه نئونی) ──
+    {"name": "کنایی",                 "emoji": "🙄",  "color": "#454BA6"},
+    {"name": "فلرت",                  "emoji": "😏",  "color": "#B23367"},
+    {"name": "عصبانی",                "emoji": "😡",  "color": "#A81F22"},
+    {"name": "غمگین",                 "emoji": "😢",  "color": "#2A5C8F"},
+    {"name": "هیجان‌زده",             "emoji": "🤩",  "color": "#C57A15"},
+    {"name": "رسمی",                  "emoji": "🧐",  "color": "#3C4A55"},
+    {"name": "ریحانه",                "emoji": "🍼",  "color": "#2C855E"},
+    {"name": "شرور",                  "emoji": "😈",  "color": "#5A2A8C"},
+    {"name": "دیوا",                  "emoji": "💅",  "color": "#A33A93"},
+    {"name": "مست",                   "emoji": "🥴",  "color": "#6C8B2A"},
+    {"name": "ترسیده",                "emoji": "😱",  "color": "#1F2A3A"},
+    {"name": "دراماتیک",              "emoji": "🎭",  "color": "#98204E"},
+    {"name": "مغرور",                 "emoji": "👑",  "color": "#7A5A18"},
+    {"name": "جن‌زده",                "emoji": "👻",  "color": "#3A2170"},
+    {"name": "گریون",                 "emoji": "😭",  "color": "#1E3A6B"},
+    {"name": "پشیمون",                "emoji": "🫠",  "color": "#78203A"},
+    {"name": "خواب‌آلود",             "emoji": "🥱",  "color": "#3A3330"},
+    {"name": "بی‌خیال",               "emoji": "🫥",  "color": "#525E69"},   # NPC
+    {"name": "سیگما",                 "emoji": "🗿",  "color": "#2A2624"},   # سنگی
+    {"name": "موجی",                  "emoji": "📈",  "color": "#2C7C4E"},   # روبه‌رشد
+    {"name": "خرخون",                 "emoji": "📚",  "color": "#1F5C78"},
+    {"name": "سردرگم",                "emoji": "💀",  "color": "#232128"},
+    {"name": "تازه به دوران رسیده",   "emoji": "🪙",  "color": "#8A6A14"},
+    {"name": "منتظر معجزه",           "emoji": "🕯️",  "color": "#4A423A"},
+    {"name": "یکی همین الان گوزیده",  "emoji": "💨",  "color": "#67783A"},
+    {"name": "از زنت طلاق گرفتی",     "emoji": "💔",  "color": "#6B1220"},
 ]
 
 SENTENCES = [
@@ -240,7 +297,6 @@ SENTENCES = [
     "اینترنت قطعه",
     "شام آماده‌ست",
     "ببخشید دیر کردم",
-    "صبح بخیر همه",
     "فردا می‌بینمت",
     "خیلی خسته‌ام",
     "پیتزا تموم شد",
@@ -248,7 +304,6 @@ SENTENCES = [
     "کسی میدونه پسورد وای‌فای چیه؟",
     "این لباس بهم میاد؟",
     "من رژیمم ولی فقط یه تیکه کوچیک",
-    "پنجشنبه‌ست!",
     "یه چیزی توی آشپزخونه بو گرفت",
     "چرا همه انقدر بهم نگاه می‌کنن؟",
     "ماشینم خراب شد",
@@ -262,6 +317,7 @@ SENTENCES = [
     "چرا هیچکس منو درک نمیکنه؟",
     "دیگه نمیتونم ادامه بدم",
     "نمیفهمم چی شد",
+    "دلم میخواد زنمو کتک بزنم",
     "داری بهم خیانت میکنی؟",
     "باور کن من آدم بدی نیستم",
     "می‌خوام باهات قهر کنم",
@@ -278,9 +334,8 @@ SENTENCES = [
     "این بهترین ایده‌ایه که تا حالا شنیدم",
     "باید زودتر میومدی",
     # feelings
+    "فکر کنم دارم میگوزم",
     "خیلی دلم برات تنگ شده بود",
-    "عاشقتم",
-    "ازت متنفرم",
     "امروز خیلی خوشگلی",
     "فکر کنم گم شدم",
     "عصبانی نیستم، فقط ناامیدم",
@@ -291,7 +346,6 @@ SENTENCES = [
     "امروز بهترین روز زندگیمه",
     # random fun
     "فکر کنم فر رو روشن گذاشتم",
-    "عاشق دوشنبه‌ام",
     "این غذا خوشمزه‌ترین چیزیه که تا حالا خوردم",
     "میشه یه کم ساکت باشی؟",
     "می‌تونی کمکم کنی؟",
@@ -322,10 +376,14 @@ SENTENCES = [
     "من فقط میخوام یه سگ بگیرم و تنها زندگی کنم",
     "الان بگو ببینم راستشو",
     "چطوری این رو explainکنم بدون اینکه خل به نظر برسم؟",
-    "من officially دیگه umad نیستم",
     "پاهاتو چرا نمیزاری بخورم",
     "باز قهوه‌ام سرد شد",
     "فردا مهم‌ترین روز زندگیمه",
+    "فکر کنم دارم میگوزم",
+    "الان اگه یکی منو بغل کنه گازش میگیرم",
+    "ببخشید، این صدا از معده‌ام بود نه از دلم",
+    "الان اگه یکی منو لمس کنه دندون میزنم",
+
 ]
 
 
@@ -410,6 +468,55 @@ WL_SCENARIOS = [
      "وقتی تو صف کافه می‌بینی هرکی قبل از تو سفارش داد زودتر غذاشو گرفت"),
     ("وقتی می‌فهمی حرفایی که فکر می‌کردی تو ذهنته رو بلند گفتی",
      "وقتی تو یه مهمونی شلوغ هیچ‌کسی نمی‌دونه اسمته"),
+    # gen z / rich batch
+    ("وقتی لایک می‌زنی به یه پست ۳ ساله از ex‌ات و بلافاصله unlike می‌کنی ولی خیلی دیره",
+     "وقتی ChatGPT بهتر از هر آدمی درکت می‌کنه و این ناراحتت می‌کنه"),
+    ("وقتی کسی که مدت‌هاست ignore می‌کنیش تو یه event نزدیکت mark شده",
+     "وقتی می‌فهمی رفیقت داره با کسی دوست میشه که تو بهش گفتی red flag داره"),
+    ("وقتی accidentally رفتی live اینستاگرام و ۴۰ نفر دارن نگاه می‌کنن",
+     "وقتی یه نفر تو اتوبوس داره آهنگ مورد علاقه‌ات رو با صدای بلند گوش میده و آدم بدیه"),
+    ("وقتی می‌خوای یه چیز خیلی deep بگی ولی اینترنتت قطع میشه و کسی نمی‌فهمه",
+     "وقتی به اشتباه استوری یه نفر رو reply کردی که فکر می‌کردی block شدی"),
+    ("وقتی می‌بینی کسی که بهش گفتی «من اهل رابطه نیستم» داره با یکی دیگه دیت می‌کنه",
+     "وقتی تو یه ویدیوکال کاری ناخواسته پشت سرت معلومه"),
+    ("وقتی یه niche joke می‌گی که فقط خودت می‌خندی و همه نگاهت می‌کنن",
+     "وقتی می‌فهمی کل این مدت اسم یه نفر رو اشتباه تلفظ می‌کردی و اون هیچی نگفته بود"),
+    ("وقتی تو یه بحث آنلاین ratio می‌خوری و نمی‌تونی جواب بدی",
+     "وقتی می‌خوای dramatic exit کنی ولی در قفله"),
+    ("وقتی ghostت کردن ولی view کردن استوریت",
+     "وقتی رفیق صمیمیت جلوی آدم‌های جدید داره خاطرات embarrassing ازت تعریف می‌کنه"),
+    ("وقتی screen record استوری کسی رو می‌کنی و نوتیف می‌ده",
+     "وقتی می‌فهمی هفته‌هاست داری با یه bot حرف می‌زدی و فکر می‌کردی آدمه"),
+    ("وقتی یه confession پست می‌کنی و اولین نفری که like می‌زنه دقیقاً کسیه که نباید بدونه",
+     "وقتی می‌بینی ex‌ات یه caption گذاشته که مطمئنی درموردته ولی نمی‌تونی چیزی بگی"),
+    ("وقتی یه پست می‌ذاری که clearly درمورد یه نفره و اون کامنت تشکر می‌ذاره",
+     "وقتی تو یه مکان رمانتیک هستی و اینترنتت آنقدر خوبه که نمی‌تونی تجربه‌شو انجوی کنی"),
+    ("وقتی دوستت می‌گه «فقط به تو گفتم» ولی یه هفته بعد همه می‌دونن",
+     "وقتی یه آهنگ غمگین می‌ذاری تو استوری و یه نفر که نباید reply می‌کنه «حالت خوبه؟»"),
+    ("وقتی می‌خوای یه چیز سخت بگی و طرف شروع می‌کنه به خندیدن",
+     "وقتی برای اولین بار بعد از مدت‌ها تو آیینه نگاه می‌کنی و نمی‌دونی چی حس کنی"),
+    ("وقتی هم‌زمان به ۳ نفر گفتی «فقط با توام» و هر سه تو یه مکان هستن",
+     "وقتی یه clip از خودت می‌بینی و صدات اونطوری نیست که فکر می‌کردی"),
+    ("وقتی unpopular opinion داری ولی می‌بینی هزار تا منفی گرفته",
+     "وقتی می‌فهمی کل این مدت غلط می‌نوشتی یه کلمه‌ای رو که هزار بار استفاده کردی"),
+    ("وقتی با اعتماد کامل یه اطلاعات اشتباه دادی و همه باور کردن و الان نمی‌تونی برگردی",
+     "وقتی می‌فهمی کسی که ازش خوشت اومده ازت screenshot داره"),
+    ("وقتی تو صف طولانی می‌ایستی و می‌فهمی اشتباه صف ایستادی",
+     "وقتی می‌خوای cool به نظر برسی ولی stumble می‌کنی جلوی همه"),
+    ("وقتی یه mutual بهتون وصل می‌کنه که قبلاً باهاش بد تموم کردی",
+     "وقتی می‌بینی کسی که ادعا می‌کرد خیلی busy‌ه داره ساعت‌هاست tiktok می‌بینه"),
+    ("وقتی سعی می‌کنی یه situation رو chill نشون بدی ولی صدات می‌لرزه",
+     "وقتی یه چیزی رو خیلی دیر می‌فهمی که بقیه سال‌هاست می‌دونستن"),
+    ("وقتی می‌خوای یه آدم toxic رو از زندگیت حذف کنی ولی پستاشو miss می‌کنی",
+     "وقتی یه جمله می‌گی که فکر می‌کردی خیلی باهوشانه‌ست و کسی react نمی‌کنه"),
+    ("وقتی می‌فهمی همه group chat دیگه‌ای دارن که تو توش نیستی",
+     "وقتی یه compliment می‌گیری که نمی‌دونی insult بود یا نه"),
+    ("وقتی یه چیزی می‌خری که مطمئن بودی life-changing می‌شه و بعد استفاده نمی‌کنی",
+     "وقتی می‌بینی کسی که باهاش قهری داره از طرف تو تعریف می‌کنه"),
+    ("وقتی می‌خوای serious باشی ولی یه چیز خنده‌دار اتفاق می‌افته",
+     "وقتی یه رازی که سال‌ها نگه داشتی accidentaly leak می‌شه"),
+    ("وقتی می‌فهمی همه می‌دونستن ولی تو آخرین نفر بودی",
+     "وقتی می‌بینی یه نفر داره عین تو لباس پوشیده و بهتر از تو به نظر می‌رسه"),
 ]
 
 
@@ -418,6 +525,7 @@ class Player:
     id: str
     name: str
     score: int = 0
+    total_score: int = 0
 
 
 @dataclass
@@ -426,6 +534,7 @@ class Room:
     players: list = field(default_factory=list)
     state: str = "lobby"
     game_mode: str = "faztoumim"       # "faztoumim" | "who"
+    games_played: int = 0
 
     # ── فازتومیم fields ───────────────────────────────
     actor_index: int = 0
@@ -455,6 +564,21 @@ class Room:
     wl_tied: list = field(default_factory=list)           # player_ids tied after round vote
     wl_tb_votes: dict = field(default_factory=dict)       # voter_id → target_id (tiebreak vote)
     _wl_q_queue: list = field(default_factory=list)
+
+    # ── دکتر فندرسکی fields ──────────────────────────
+    dr_index: int = 0                                     # نوبت کدوم بازیکن دکتره
+    dr_profession: str = ""
+    dr_seconds: int = 180                                 # طول هر اجرا
+    dr_ends_at: float = 0.0                               # مهلت اجرا (monotonic)
+    dr_turn_seconds: int = 15                             # مهلت هر رأی
+    dr_turn_ends_at: float = 0.0
+    dr_vote_order: list = field(default_factory=list)     # player_ids به ترتیب رأی
+    dr_vote_turn: int = 0                                 # اندیس نوبت فعلی
+    dr_ratings: dict = field(default_factory=dict)        # voter_id → ۱..۱۰
+    dr_totals: dict = field(default_factory=dict)         # player_id → مجموع میانگین‌ها
+    dr_round_avg: float = 0.0
+    dr_timer_token: int = 0                               # تایمرهای قدیمی رو بی‌اثر می‌کنه
+    _dr_q_queue: list = field(default_factory=list)
 
     def host_id(self) -> Optional[str]:
         return self.players[0].id if self.players else None
@@ -708,6 +832,134 @@ class Room:
     def wl_play_again(self, rounds: int = 8) -> None:
         self.start_wl(rounds)
 
+    # ── دکتر فندرسکی ─────────────────────────────────────
+
+    def _next_profession(self) -> str:
+        if not self._dr_q_queue:
+            self._dr_q_queue = random.sample(DR_PROFESSIONS, len(DR_PROFESSIONS))
+        return self._dr_q_queue.pop()
+
+    def current_doctor(self) -> Optional[Player]:
+        if not self.players:
+            return None
+        return self.players[self.dr_index % len(self.players)]
+
+    def start_dr(self, seconds: int = 180) -> None:
+        self.dr_seconds = max(10, min(seconds, 600))
+        self.dr_index = 0
+        self.rounds_played = 0
+        self.max_rounds = len(self.players)          # هر نفر یک بار دکتر می‌شه
+        self.dr_totals = {p.id: 0.0 for p in self.players}
+        self._dr_q_queue = random.sample(DR_PROFESSIONS, len(DR_PROFESSIONS))
+        self.dr_begin_round()
+
+    def dr_begin_round(self) -> None:
+        self.dr_profession = self._next_profession()
+        self.dr_ratings = {}
+        self.dr_vote_order = []
+        self.dr_vote_turn = 0
+        self.dr_round_avg = 0.0
+        self.dr_ends_at = 0.0
+        self.dr_turn_ends_at = 0.0
+        self.state = "dr_intro"
+
+    def dr_launch(self) -> None:
+        """دکتر شروع می‌کنه — تایمر اجرا راه می‌افته."""
+        self.dr_ends_at = time.monotonic() + self.dr_seconds
+        self.state = "dr_acting"
+
+    def dr_time_left(self) -> int:
+        if not self.dr_ends_at:
+            return self.dr_seconds
+        return max(0, int(round(self.dr_ends_at - time.monotonic())))
+
+    def dr_turn_left(self) -> int:
+        if not self.dr_turn_ends_at:
+            return self.dr_turn_seconds
+        return max(0, int(round(self.dr_turn_ends_at - time.monotonic())))
+
+    def dr_finish_acting(self) -> None:
+        """پایان اجرا (دستی یا با تموم شدن وقت) → نوبتِ رأی‌ها."""
+        doctor = self.current_doctor()
+        self.dr_vote_order = [p.id for p in self.players if not doctor or p.id != doctor.id]
+        self.dr_vote_turn = 0
+        self.dr_ratings = {}
+        self.dr_ends_at = 0.0
+        if not self.dr_vote_order:
+            self.dr_close_voting()
+            return
+        self.state = "dr_voting"
+        self.dr_turn_ends_at = time.monotonic() + self.dr_turn_seconds
+
+    def dr_current_voter_id(self) -> Optional[str]:
+        # بازیکن‌هایی که رفتن رو رد کن
+        live = {p.id for p in self.players}
+        while self.dr_vote_turn < len(self.dr_vote_order):
+            vid = self.dr_vote_order[self.dr_vote_turn]
+            if vid in live:
+                return vid
+            self.dr_vote_turn += 1
+        return None
+
+    def dr_rate(self, voter_id: str, rating: int) -> bool:
+        """رأی نوبت فعلی. True یعنی رأی‌گیری تموم شد."""
+        if self.state != "dr_voting":
+            return False
+        if voter_id != self.dr_current_voter_id():
+            return False
+        self.dr_ratings[voter_id] = max(1, min(int(rating), 10))
+        return self.dr_advance_turn()
+
+    def dr_advance_turn(self) -> bool:
+        """نوبت بعدی؛ True یعنی دیگه کسی نمونده."""
+        self.dr_vote_turn += 1
+        if self.dr_current_voter_id() is None:
+            self.dr_close_voting()
+            return True
+        self.dr_turn_ends_at = time.monotonic() + self.dr_turn_seconds
+        return False
+
+    def dr_close_voting(self) -> None:
+        vals = list(self.dr_ratings.values())
+        self.dr_round_avg = round(sum(vals) / len(vals), 1) if vals else 0.0
+        doctor = self.current_doctor()
+        if doctor:
+            self.dr_totals[doctor.id] = round(self.dr_totals.get(doctor.id, 0.0) + self.dr_round_avg, 1)
+        self.dr_turn_ends_at = 0.0
+        self.state = "dr_reveal"
+
+    def dr_rank_of(self, player_id: str) -> int:
+        order = sorted(self.players, key=lambda p: self.dr_totals.get(p.id, 0.0), reverse=True)
+        for i, p in enumerate(order):
+            if p.id == player_id:
+                return i + 1
+        return len(order)
+
+    def dr_next(self) -> None:
+        self.rounds_played += 1
+        self.dr_index += 1
+        if self.rounds_played >= self.max_rounds:
+            self.state = "dr_ended"
+        else:
+            self.dr_begin_round()
+
+    def dr_play_again(self, seconds: int = 180) -> None:
+        self.start_dr(seconds)
+
+    def reset_to_lobby(self) -> None:
+        for p in self.players:
+            pts = p.score
+            if self.game_mode == "wl":
+                pts = self.wl_scores.get(p.id, 0)
+            elif self.game_mode == "dr":
+                pts = int(round(self.dr_totals.get(p.id, 0.0)))
+            p.total_score += pts
+            p.score = 0
+        self.games_played += 1
+        self.state = "lobby"
+        self.rounds_played = 0
+        self.max_rounds = 0
+
     # ── to_dict ──────────────────────────────────────────
 
     def to_dict(self, for_player_id: str = None) -> dict:
@@ -718,9 +970,10 @@ class Room:
             "game_mode":       self.game_mode,
             "room_id":         self.id,
             "host_id":         self.host_id(),
-            "players":         [{"id": p.id, "name": p.name, "score": p.score} for p in self.players],
+            "players":         [{"id": p.id, "name": p.name, "score": p.score, "total_score": p.total_score} for p in self.players],
             "rounds_played":   self.rounds_played,
             "max_rounds":      self.max_rounds,
+            "games_played":    self.games_played,
         }
 
         # ── faztoumim-specific ────────────────────────
@@ -831,6 +1084,39 @@ class Room:
                 data["wl_round_winner_ids"] = [pid for pid, c in vc.items() if c == max_v] if vc else []
                 data["wl_round_max_votes"]  = max_v
                 data["wl_had_tiebreak"]     = bool(self.wl_tied)
+
+
+        # ── دکتر فندرسکی specific ────────────────────
+        if self.game_mode == "dr":
+            doctor = self.current_doctor()
+            data.update({
+                "dr_profession":   self.dr_profession,
+                "dr_doctor_id":    doctor.id if doctor else None,
+                "dr_doctor_name":  doctor.name if doctor else "",
+                "dr_seconds":      self.dr_seconds,
+                "dr_totals":       self.dr_totals,
+                "dr_rated_ids":    list(self.dr_ratings.keys()),
+            })
+            if self.state == "dr_acting":
+                # ثانیهٔ باقی‌مانده — نه زمان مطلق، تا ساعتِ گوشی‌ها مهم نباشه
+                data["dr_time_left"] = self.dr_time_left()
+            if self.state == "dr_voting":
+                data["dr_turn_id"]    = self.dr_current_voter_id()
+                data["dr_turn_left"]  = self.dr_turn_left()
+                data["dr_turn_total"] = self.dr_turn_seconds
+                data["dr_vote_order"] = self.dr_vote_order
+                data["dr_votes_in"]   = len(self.dr_ratings)
+                data["dr_voters_total"] = len(self.dr_vote_order)
+            if self.state in ("dr_reveal", "dr_ended"):
+                data["dr_round_avg"] = self.dr_round_avg
+                data["dr_ratings"] = [
+                    {"voter_id": vid,
+                     "voter": next((p.name for p in self.players if p.id == vid), "?"),
+                     "rating": r}
+                    for vid, r in self.dr_ratings.items()
+                ]
+                if doctor:
+                    data["dr_doctor_rank"] = self.dr_rank_of(doctor.id)
 
         return data
 
