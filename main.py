@@ -114,8 +114,23 @@ async def ws_endpoint(ws: WebSocket, room_id: str, player_id: str):
         await ws.close()
         return
 
+    # عضویت را بررسی کن. بدون این، یک شناسهٔ قدیمی به‌عنوان «روح» وصل
+    # می‌شد: وضعیت را می‌گرفت ولی در فهرست بازیکن‌ها نبود و راهی هم
+    # نداشت بفهمد باید دوباره با اسمش وارد شود.
+    player = next((p for p in room.players if p.id == player_id), None)
+    if player is None:
+        await ws.send_json({"error": "not_in_room", "room_id": room.id})
+        await ws.close()
+        return
+
     connections.setdefault(room_id, {})[player_id] = ws
+
+    # برگشت از قطعی — بقیه باید ببینند که برگشته
+    was_offline = not player.connected
+    player.connected = True
     await ws.send_json(room.to_dict(for_player_id=player_id))
+    if was_offline:
+        await broadcast(room_id)
 
     try:
         while True:
@@ -295,8 +310,14 @@ async def ws_endpoint(ws: WebSocket, room_id: str, player_id: str):
                 return
 
     except WebSocketDisconnect:
-        # Keep the player in the room so they can reconnect after a refresh.
-        # Only remove their websocket from the active connections.
+        # قطعی اتصال هرگز بازیکن را از اتاق حذف نمی‌کند — فقط علامت
+        # می‌خورد که آفلاین است. حذف واقعی فقط با اکشن exit اتفاق می‌افتد.
         connections.get(room_id, {}).pop(player_id, None)
         if not connections.get(room_id):
             connections.pop(room_id, None)
+        current = rooms.get(room_id)
+        if current is not None:
+            gone = next((p for p in current.players if p.id == player_id), None)
+            if gone is not None and gone.connected:
+                gone.connected = False
+                await broadcast(room_id)

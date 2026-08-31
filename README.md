@@ -41,7 +41,7 @@ Nothing is recorded and nothing is uploaded — the screen just holds the secret
 - 📱 **Mobile-first** — designed for phones, no install required
 - ⚡ **Real-time** — WebSocket-powered, results appear the instant the last player votes
 - 🔔 **Join / leave notices** — a toast with the player's avatar when someone arrives or walks out, queued so two at once don't overwrite each other
-- 🔄 **Session persistence** — refresh the page and you're right back in the game
+- 🔄 **Survives dropped connections** — losing signal never removes you from a room. The client retries with exponential backoff, forever, and reconnects the moment the network or the screen comes back; refreshing restores you too. You only leave when you press the exit button — and the invite link brings you straight back
 - 🏆 **Dual scoring** — actor earns points for each correct guess; correct guessers earn a point too
 - 🎊 **Confetti + rank card** — personalized medal (🥇🥈🥉) and confetti burst on the results screen
 - ⚙️ **Customizable rounds** — the host sets the length of every game mode

@@ -526,6 +526,9 @@ class Player:
     name: str
     score: int = 0
     total_score: int = 0
+    # قطع شدن با خارج شدن فرق دارد: بازیکنِ قطع‌شده هنوز عضو اتاق است
+    # و فقط با زدن دکمهٔ خروج از فهرست حذف می‌شود.
+    connected: bool = True
 
 
 @dataclass
@@ -970,7 +973,9 @@ class Room:
             "game_mode":       self.game_mode,
             "room_id":         self.id,
             "host_id":         self.host_id(),
-            "players":         [{"id": p.id, "name": p.name, "score": p.score, "total_score": p.total_score} for p in self.players],
+            "players":         [{"id": p.id, "name": p.name, "score": p.score,
+                                 "total_score": p.total_score, "connected": p.connected}
+                                for p in self.players],
             "rounds_played":   self.rounds_played,
             "max_rounds":      self.max_rounds,
             "games_played":    self.games_played,
@@ -1109,6 +1114,9 @@ class Room:
                 data["dr_voters_total"] = len(self.dr_vote_order)
             if self.state in ("dr_reveal", "dr_ended"):
                 data["dr_round_avg"] = self.dr_round_avg
+                # بدون این، صفحهٔ نتیجه نمی‌دونه چه کسانی داور بودن و
+                # فهرست «کی چند داد» خالی درمی‌آد
+                data["dr_vote_order"] = self.dr_vote_order
                 data["dr_ratings"] = [
                     {"voter_id": vid,
                      "voter": next((p.name for p in self.players if p.id == vid), "?"),

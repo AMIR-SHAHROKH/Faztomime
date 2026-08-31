@@ -93,6 +93,21 @@ body{
 .bulbs.lit{animation:bulbGlow 2.6s ease-in-out infinite}
 @keyframes bulbGlow{0%,100%{opacity:.55}50%{opacity:1}}
 
+/* ── نوار وصل شدن دوباره ─────────────────────────── */
+#reconnect-bar{
+  position:fixed;top:0;left:0;right:0;z-index:120;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.45rem .8rem;
+  background:linear-gradient(180deg,#5A2A08,#3A1A04);
+  border-bottom:1px solid var(--gold-dim);
+  color:var(--gold-hi);font-family:var(--dis);font-size:.98rem;line-height:1.6;
+  box-shadow:0 6px 18px rgba(0,0,0,.5)
+}
+.rc-dot{
+  width:.5rem;height:.5rem;border-radius:50%;background:var(--gold);
+  animation:bulbGlow 1s ease-in-out infinite
+}
+
 /* ── نوار بالای بازی ────────────────────────────── */
 #game-bar{
   position:sticky;top:0;z-index:30;width:100%;max-width:var(--col);
@@ -393,6 +408,11 @@ input.code-input::placeholder{color:rgba(233,196,106,.22)}
 .pav-md{width:3.2rem;height:3.2rem}
 .pav-lg{width:5rem;height:5rem;border-width:3px}
 .pav.pending{opacity:.24;filter:grayscale(.85)}
+.pav.offline{opacity:.4;filter:grayscale(.9)}
+.badge-off{
+  font-size:.66rem;font-weight:700;color:var(--mauve-dim);
+  border:1px solid var(--rule-soft);border-radius:.25rem;padding:0 .3rem
+}
 .pav.done{box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(233,196,106,.45)}
 
 .pav0{--pav-f:none;--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 15%22><path d=%22M2 13.5V2.5L7.2 7.5L12 .8L16.8 7.5L22 2.5v11z%22 fill=%22%23E9C46A%22 stroke=%22%237A5C1E%22 stroke-width=%221%22 stroke-linejoin=%22round%22/></svg>");--pw:62%;--pt:-30%;--par:24/15}
@@ -811,6 +831,9 @@ input.code-input::placeholder{color:rgba(233,196,106,.22)}
 </head>
 <body data-mode="faztoumim">
 
+<div id="reconnect-bar" class="hidden">
+  <span class="rc-dot"></span> اتصال قطع شد — داریم دوباره وصل می‌شیم…
+</div>
 <div class="bulbs lit" style="max-width:var(--col)"></div>
 
 <!-- ── نوار بالای بازی ────────────────────────────── -->
@@ -1609,6 +1632,7 @@ function doExit(){
   if(ws){try{ws.onopen=ws.onmessage=ws.onclose=ws.onerror=null;ws.close();}catch(e){}ws=null;}
   clearSession();myId=null;myRoomId=null;myGuess=null;prevScores={};pendingCode=null;
   stopTicker();myRating=null;drTurnSeen=null;knownPlayers=null;toastQ=[];
+  clearTimeout(_reconnectTimer);_reconnectTimer=null;_reconnectAttempts=0;reconnectBanner(false);
   document.getElementById('join-code').value='';
   hideGameBar();show('home');
 }
@@ -1617,8 +1641,46 @@ document.getElementById('btn-leave-lobby').onclick=doExit;
 document.getElementById('btn-exit-end').onclick=function(){send({action:'return_to_lobby'});};
 
 
-// ── WebSocket ────────────────────────────────────────
-var _reconnectAttempts=0;
+// ══════════════════════════════════════════════════════════
+// WebSocket
+//
+// قطع شدن اتصال هرگز به معنی خارج شدن از بازی نیست. تا وقتی
+// خودِ بازیکن دکمهٔ خروج رو نزده، شناسهٔ اتاق نگه داشته می‌شه و
+// بی‌نهایت تلاش برای وصل شدن دوباره ادامه داره.
+// ══════════════════════════════════════════════════════════
+var _reconnectAttempts=0,_reconnectTimer=null;
+
+function reconnectBanner(show){
+  var el=document.getElementById('reconnect-bar');
+  if(el)el.classList.toggle('hidden',!show);
+}
+
+function scheduleReconnect(){
+  if(!myRoomId||!myId)return;          // خروج عمدی — دیگه تلاش نکن
+  if(_reconnectTimer)return;
+  reconnectBanner(true);
+  var steps=[1000,2000,4000,8000,15000];
+  var delay=steps[Math.min(_reconnectAttempts,steps.length-1)];
+  _reconnectAttempts++;
+  _reconnectTimer=setTimeout(function(){
+    _reconnectTimer=null;
+    if(myRoomId&&myId)connectWS(myRoomId,myId);
+  },delay);
+}
+
+// وقتی شبکه برگشت یا گوشی از خواب دراومد، فوری تلاش کن —
+// منتظر نوبت بعدیِ backoff نمون
+function reconnectNow(){
+  if(!myRoomId||!myId)return;
+  if(ws&&ws.readyState<=1)return;      // وصل هست یا داره وصل می‌شه
+  clearTimeout(_reconnectTimer);_reconnectTimer=null;
+  _reconnectAttempts=0;
+  connectWS(myRoomId,myId);
+}
+window.addEventListener('online',reconnectNow);
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)reconnectNow();
+});
 function connectWS(roomId,playerId){
   // سوکت قبلی رو کامل ببند و هندلرهاش رو پاک کن. وگرنه وقتی سرور
   // اون رو می‌بنده، onclose‌اش با شناسه‌های اتاق *جدید* اجرا می‌شه و
@@ -1632,24 +1694,29 @@ function connectWS(roomId,playerId){
   knownPlayers=null;toastQ=[];
   var proto=location.protocol==='https:'?'wss':'ws';
   ws=new WebSocket(proto+'://'+location.host+'/ws/'+roomId+'/'+playerId);
-  ws.onopen=function(){_reconnectAttempts=0;};
+  ws.onopen=function(){_reconnectAttempts=0;reconnectBanner(false);};
   ws.onmessage=function(e){
     var d=JSON.parse(e.data);
     if(d.error==='room_not_found'||d.error==='اتاق پیدا نشد'){
-      clearSession();myId=null;myRoomId=null;hideGameBar();show('home');toast('اتاق پیدا نشد');return;
+      clearSession();myId=null;myRoomId=null;hideGameBar();reconnectBanner(false);show('home');
+      toast('اتاق دیگه وجود نداره');return;
+    }
+    if(d.error==='not_in_room'){
+      // جای این نفر تو اتاق نیست (مثلاً سرور ریستارت شده). چون ورود
+      // دوباره با همون اسم وسط بازی هم مجازه، می‌بریمش سر مرحلهٔ اسم
+      // با کد از پیش پر شده تا با یک ضربه برگرده.
+      var back=d.room_id||myRoomId;
+      clearSession();myId=null;myRoomId=null;hideGameBar();reconnectBanner(false);
+      if(back)document.getElementById('join-code').value=back;
+      goToNameStep(back||null);
+      toast('دوباره وارد شو');return;
     }
     if(d.error){showErr(d.error);return;}
     render(d);
   };
   ws.onclose=function(){
-    if(!myRoomId||!myId)return;
-    if(_reconnectAttempts<5){
-      _reconnectAttempts++;
-      setTimeout(function(){connectWS(myRoomId,myId);},2000);
-    }else{
-      clearSession();myId=null;myRoomId=null;
-      hideGameBar();show('home');toast('اتصال قطع شد — دوباره وارد شو');
-    }
+    // نشست هرگز اینجا پاک نمی‌شه — بازیکن هنوز عضو اتاقه
+    scheduleReconnect();
   };
 }
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
@@ -1705,8 +1772,9 @@ function renderLobby(s){
   document.getElementById('btn-copy-code').textContent=s.room_id;
   document.getElementById('lobby-players').innerHTML=s.players.map(function(p,i){
     return '<div class="pitem" style="animation:playerIn .3s '+(i*.06)+'s both">'
-      +avatar(s.players,p.id,'sm')
-      +'<span class="pname">'+p.name+'</span>'
+      +avatar(s.players,p.id,'sm',p.connected===false?'offline':'')
+      +'<span class="pname"'+(p.connected===false?' style="opacity:.55"':'')+'>'+p.name+'</span>'
+      +(p.connected===false?'<span class="badge-off">قطع</span>':'')
       +(p.id===s.host_id?'<span class="badge">میزبان</span>':'')
       +(p.id===myId&&p.id!==s.host_id?'<span class="badge-you">تو</span>':'')
       +'</div>';
@@ -2280,13 +2348,18 @@ function renderDrReveal(s){
   var rank=s.dr_doctor_rank||0;
   document.getElementById('dr-reveal-rank').textContent=rank?('الان رتبهٔ '+fa(rank)+' جدوله'):'';
   // کی چند داد
+  // مبنا خودِ نمره‌هاست، نه ترتیب نوبت — اینطوری حتی اگه ترتیب
+  // نرسیده باشه، معلومه هر داور چند داده. کسانی که نمره ندادن هم
+  // از روی ترتیب نوبت اضافه می‌شن.
   var rated=(s.dr_ratings||[]);
-  var order=(s.dr_vote_order||[]);
+  var order=(s.dr_vote_order||[]).slice();
+  rated.forEach(function(r){if(order.indexOf(r.voter_id)<0)order.push(r.voter_id);});
   document.getElementById('dr-reveal-ratings').innerHTML=order.map(function(pid){
     var r=rated.find(function(x){return x.voter_id===pid;});
     var p=s.players.find(function(x){return x.id===pid;});
-    return '<div class="rate-row">'+avatar(s.players,pid,'xs')
-      +'<span class="rr-name">'+(p?p.name:'?')+'</span>'
+    var nm=p?p.name:(r?r.voter:'؟');
+    return '<div class="rate-row">'+(p?avatar(s.players,pid,'xs'):'')
+      +'<span class="rr-name">'+escHtml(nm)+'</span>'
       +(r?'<span class="rr-num">'+fa(r.rating)+'</span>':'<span class="rr-skip">نمره نداد</span>')
       +'</div>';
   }).join('');
