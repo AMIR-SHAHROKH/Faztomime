@@ -4,7 +4,6 @@ __pycache__/
 .env
 .venv
 venv/
-static/fonts/
 static/tw.js
 *.log
 .DS_Store

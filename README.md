@@ -1,15 +1,15 @@
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/AMIR-SHAHROKH/Faztomime/main/docs/logo-preview.png" width="90" alt="فازتومیم logo" />
+<img src="static/img/logo.webp" width="340" alt="فندرسکی" />
 
-# فازتومیم — Faztoumim
+# فندرسکی — Fenderesky
 
-**A real-time multiplayer party game where you act out moods and your friends try to guess them.**
+**A real-time Persian party game for a room full of friends and their phones. Three games, one room code, no install.**
 
 [![Python](https://img.shields.io/badge/Python-3.10+-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.100+-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
-[![WebSockets](https://img.shields.io/badge/WebSockets-real--time-6366f1?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API)
-[![License: MIT](https://img.shields.io/badge/License-MIT-f472b6?style=flat-square)](LICENSE)
+[![WebSockets](https://img.shields.io/badge/WebSockets-real--time-E9C46A?style=flat-square)](https://developer.mozilla.org/en-US/docs/Web/API/WebSockets_API)
+[![License: MIT](https://img.shields.io/badge/License-MIT-6B0F0D?style=flat-square)](LICENSE)
 
 [**Live Demo**](#) · [**Report a Bug**](../../issues) · [**Request a Feature**](../../issues)
 
@@ -17,59 +17,69 @@
 
 ---
 
-## What is فازتومیم?
+## What is فندرسکی?
 
-فازتومیم (Faztoumim) is a **Persian party game** inspired by the viral TikTok trend where people say the same sentence in wildly different moods — sarcastic, flirty, villain, drunk, or even in an Isfahani accent.
+فندرسکی (Fenderesky) is a **Persian party game** you play out loud, in one room, with everyone on their own phone. The host makes a room, shares the code, and picks one of three games:
 
-One player gets a **secret mood** and a **random sentence**. They say it out loud. Everyone else races to guess which mood it was. The clearer your performance, the more points you score — and correct guessers earn points too.
+- **<span dir="rtl">فازتومیم</span>** — one player gets a secret *mood* and a random sentence, says it out loud in that mood, and everyone else guesses which of the 26 moods it was. Inspired by the viral trend where people say the same line sarcastic, flirty, villainous, drunk, or in an Isfahani accent.
+- **<span dir="rtl">کدوم‌تون؟</span>** — "who's most likely to still check their ex's stories?" Everyone votes for someone in the room; the winner collects a shame point.
+- **<span dir="rtl">خط کیه؟</span>** — two awkward scenarios appear, everyone writes one line that fits both, and the room votes anonymously for the funniest.
+- **<span dir="rtl">دکتر فندرسکی</span>** — one player is handed a completely invented profession ("international golf-glove instructor") and has three minutes to convince a room of interrogators they're the real thing. Then everyone rates the performance 1–10, one at a time, 15 seconds each, out loud, with a reason.
 
-No app download needed. Works on any phone browser. Perfect for gatherings, game nights, and breaking the ice.
+Nothing is recorded and nothing is uploaded — the screen just holds the secret, takes the votes, and lands the reveal. No app download needed. Works on any phone browser.
 
 ---
 
 ## Features
 
-- 🎭 **18 moods** — from *Sarcastic* and *Flirty* to *Drunk*, *Villain*, *Diva*, and regional Iranian accents (Isfahani, Shomali, Sabzevari…)
+- 🎭 **Four games in one room** — <span dir="rtl">فازتومیم</span> (act out a mood), <span dir="rtl">کدوم‌تون؟</span> (who's most likely to…), <span dir="rtl">خط کیه؟</span> (write the funniest line), and <span dir="rtl">دکتر فندرسکی</span> (bluff your way through a fake profession)
+- ⏱ **Server-authoritative timers** — the 3-minute performance clock and the 15-second voting turns live on the server, so every phone agrees on when time is up
+- 🧑‍🎤 **Ten avatars** — every player gets a different costumed version of the apple mascot (crown, shades, horns, monocle, halo…), built from one image with CSS filters and inline SVG props, so they cost no extra download
+- 🍎 **26 moods** — from *Sarcastic* and *Flirty* to *Drunk*, *Villain*, *Sigma*, and *someone just farted*
+- 🎟 **Share to invite** — one tap opens the phone's share sheet with a link that drops friends straight into the room; they only type a name
+- ⌨️ **Code-first entry** — type the 4-letter code, then your name. Two fields, in the order people actually arrive
 - 📱 **Mobile-first** — designed for phones, no install required
 - ⚡ **Real-time** — WebSocket-powered, results appear the instant the last player votes
-- 🔄 **Session persistence** — refresh the page and you're right back in the game
-- 🔑 **Rejoin by name** — left mid-game? Type your name and room code to rejoin your slot
+- 🔔 **Join / leave notices** — a toast with the player's avatar when someone arrives or walks out, queued so two at once don't overwrite each other
+- 🔄 **Survives dropped connections** — losing signal never removes you from a room. The client retries with exponential backoff, forever, and reconnects the moment the network or the screen comes back; refreshing restores you too. You only leave when you press the exit button — and the invite link brings you straight back
 - 🏆 **Dual scoring** — actor earns points for each correct guess; correct guessers earn a point too
 - 🎊 **Confetti + rank card** — personalized medal (🥇🥈🥉) and confetti burst on the results screen
-- ⚙️ **Customizable rounds** — host sets how many rounds each player acts (1–10)
-- 🚪 **Exit anytime** — dedicated exit button; explicit leave cleans up your slot
-- 🌐 **Zero CDN dependencies** — fully self-hosted, works offline on a local network
-- 🌙 **Dark glass UI** — purple/pink gradient accents, animated mood cards, voter dots, shimmer effects
+- ⚙️ **Customizable rounds** — the host sets the length of every game mode
+- 🌐 **Zero external requests** — fonts, images, CSS and JS are all self-hosted; works offline on a local network
+- 🎪 **1970s Iranian game-show look** — velvet curtain, gold marquee trim, bulb-lit frames, and a tongue-out apple as the host
 
 ---
 
 ## Moods
 
-| Mood | Emoji | Mood | Emoji |
-|------|-------|------|-------|
-| کنایی (Sarcastic) | 🙄 | دیوا (Diva) | 💅 |
-| فلرت (Flirty) | 😏 | مست (Drunk) | 🥴 |
-| عصبانی (Angry) | 😡 | ترسیده (Terrified) | 😱 |
-| غمگین (Sad) | 😢 | اغراق‌آمیز (Overdramatic) | 🎭 |
-| هیجان‌زده (Excited) | 🤩 | لهجه هندی (Indian accent) | 🪷 |
-| رسمی (Formal) | 🧐 | لهجه روسی (Russian accent) | 🥶 |
-| بچگانه (Baby talk) | 🍼 | لهجه عربی (Arabic accent) | 🫡 |
-| شرور (Villain) | 😈 | لهجه اصفهانی (Isfahani accent) | 🎶 |
-| لهجه شمالی (Northern accent) | 🌊 | لهجه سبزواری (Sabzevari accent) | 🌾 |
+All 26, in the deep jewel tones of the redesign:
+
+| Mood | | Mood | |
+|------|---|------|---|
+| کنایی | 🙄 | فلرت | 😏 |
+| عصبانی | 😡 | غمگین | 😢 |
+| هیجان‌زده | 🤩 | رسمی | 🧐 |
+| ریحانه | 🍼 | شرور | 😈 |
+| دیوا | 💅 | مست | 🥴 |
+| ترسیده | 😱 | دراماتیک | 🎭 |
+| مغرور | 👑 | جن‌زده | 👻 |
+| گریون | 😭 | پشیمون | 🫠 |
+| خواب‌آلود | 🥱 | بی‌خیال | 🫥 |
+| سیگما | 🗿 | موجی | 📈 |
+| خرخون | 📚 | سردرگم | 💀 |
+| تازه به دوران رسیده | 🪙 | منتظر معجزه | 🕯️ |
+| یکی همین الان گوزیده | 💨 | از زنت طلاق گرفتی | 💔 |
 
 ---
 
 ## How to Play
 
-1. **One player creates a room** — share the 4-letter code with everyone
-2. **Everyone joins** on their own phone using the room code
-3. **Host starts the game** (and can set how many rounds per player)
-4. **Each round:**
-   - One player is the **actor** — they see a random sentence + a secret mood
-   - They say the sentence out loud in that mood (no recording, just live performance!)
-   - Everyone else **guesses** which of the 18 moods it was
-5. **Scoring:** actor gets +1 per correct guess · each correct guesser gets +1
-6. Rotate through all players, then see the **final leaderboard with confetti** 🎊
+1. **One player creates a room** — then taps **دعوت رفیقا** to share the join link (or reads out the 4-letter code)
+2. **Everyone joins** — tapping the link fills in the code for them; they just type a name
+3. **The host picks a game** and sets its length
+4. **Play the round** — someone performs, everyone votes, the reveal lands
+5. **Rotate**, then see the final leaderboard with confetti 🎊
+6. **Back to the lobby** — pick a different game; scores carry over as a running total
 
 ---
 
@@ -108,26 +118,30 @@ hostname -I | awk '{print $1}'
 ipconfig
 ```
 
-Share `http://YOUR_LOCAL_IP:8000` with everyone on the same Wi-Fi. No internet needed.
+Share `http://YOUR_LOCAL_IP:8000` with everyone on the same Wi-Fi. No internet needed — fonts and images ship with the app.
 
 ---
 
 ## Project Structure
 
 ```
-faztoumim/
-├── main.py          # FastAPI app — HTTP routes + WebSocket game loop
-├── game.py          # Game state machine — rooms, players, scoring, moods, sentences
+fenderesky/
+├── main.py          # FastAPI app — HTTP routes, /static mount, WebSocket game loop
+├── game.py          # Game state machine — rooms, players, scoring, moods, questions, scenarios
 ├── requirements.txt
+├── static/
+│   ├── fonts/       # Lalezar + Vazirmatn (OFL 1.1), self-hosted woff2 subsets
+│   └── img/         # logo lockup, apple mascot, favicon
 └── templates/
-    └── index.html   # Single-page frontend — all screens, animations, session logic
+    └── index.html   # Single-page frontend — all 19 screens, CSS, and JS
 ```
 
 | File | Responsibility |
 |------|---------------|
-| `main.py` | FastAPI server, WebSocket connections, message dispatch |
-| `game.py` | `Room` dataclass with all game logic: `begin_game`, `actor_done`, `submit_guess`, `do_reveal`, `next_round` |
-| `templates/index.html` | 100% self-contained frontend: all CSS, JS, and HTML in one file, zero external dependencies |
+| `main.py` | FastAPI server, WebSocket connections, message dispatch, and the round/turn timers for <span dir="rtl">دکتر فندرسکی</span> |
+| `game.py` | `Room` dataclass with all game logic for the four modes: `begin_game`, `submit_guess`, `do_reveal`, `who_*`, `wl_*`, `dr_*` |
+| `templates/index.html` | Self-contained frontend: all CSS, JS and HTML in one file |
+| `static/` | Fonts and artwork, served locally — the page makes no third-party requests |
 
 ---
 
@@ -138,6 +152,7 @@ faztoumim/
 | Backend | [FastAPI](https://fastapi.tiangolo.com/) + [Uvicorn](https://www.uvicorn.org/) |
 | Real-time | [WebSockets](https://websockets.readthedocs.io/) (via `websockets` library) |
 | Frontend | Vanilla JS + hand-written CSS (no frameworks, no CDN) |
+| Type | [Lalezar](https://fonts.google.com/specimen/Lalezar) (display) + [Vazirmatn](https://github.com/rastikerdar/vazirmatn) (text), self-hosted |
 | State | In-memory Python dataclasses (no database) |
 | Session | `localStorage` for refresh-safe reconnection |
 
@@ -165,6 +180,7 @@ Browser (Player A)                  FastAPI Server                 Browser (Play
 ```
 
 Key design decisions:
+- **Timers live on the server** — `arm_dr_timer()` holds the deadline and performs the state transition; clients receive only *seconds remaining* and run a local countdown, so phone clock skew is irrelevant. Every transition bumps a token so a late-firing timer becomes a no-op
 - **Secret mood** is only included in the WebSocket message sent to the actor, never broadcast
 - **Players are not removed on disconnect** — only on explicit `exit` action — enabling refresh-safe sessions
 - **Instant reveal** — `submit_guess()` returns `True` when the last guesser votes, triggering `do_reveal()` immediately in the same message cycle

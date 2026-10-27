@@ -1,10 +1,15 @@
 from fastapi import FastAPI, WebSocket, WebSocketDisconnect
 from fastapi.responses import JSONResponse, HTMLResponse
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from game import create_room, join_room, rooms
 import os
+import asyncio
 
 app = FastAPI()
+
+STATIC_DIR = os.path.join(os.path.dirname(__file__), "static")
+app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 HTML_PATH = os.path.join(os.path.dirname(__file__), "templates", "index.html")
 
@@ -21,6 +26,58 @@ async def broadcast(room_id: str):
             await ws.send_json(room.to_dict(for_player_id=pid))
         except Exception:
             pass
+
+
+# ══════════════════════════════════════════════════════════
+# تایمرهای دکتر فندرسکی
+#
+# سرور صاحب زمانه، نه گوشی‌ها: مهلت اینجا نگه داشته می‌شه و
+# فقط «ثانیهٔ باقی‌مانده» برای کلاینت‌ها فرستاده می‌شه، تا
+# اختلاف ساعت گوشی‌ها هیچ اثری نداشته باشه. هر تغییر وضعیت
+# یک توکن جدید می‌سازه تا تایمرهای قدیمی بی‌اثر بشن.
+# ══════════════════════════════════════════════════════════
+
+room_timers: dict[str, asyncio.Task] = {}
+
+
+def cancel_timer(room_id: str) -> None:
+    task = room_timers.pop(room_id, None)
+    # تسک در حال اجرا نباید خودش رو کنسل کنه
+    if task is not None and task is not asyncio.current_task():
+        task.cancel()
+
+
+def arm_dr_timer(room_id: str) -> None:
+    """بر اساس وضعیت فعلی اتاق، تایمر درست رو می‌ذاره (یا برمی‌داره)."""
+    room = rooms.get(room_id)
+    if room is None or room.game_mode != "dr" or room.state not in ("dr_acting", "dr_voting"):
+        cancel_timer(room_id)
+        return
+
+    room.dr_timer_token += 1
+    token = room.dr_timer_token
+    delay = room.dr_time_left() if room.state == "dr_acting" else room.dr_turn_left()
+
+    async def runner():
+        try:
+            await asyncio.sleep(max(0, delay))
+        except asyncio.CancelledError:
+            return
+        r = rooms.get(room_id)
+        # توکن عوض شده یعنی یکی زودتر وضعیت رو جلو برده
+        if r is None or r.dr_timer_token != token:
+            return
+        if r.state == "dr_acting":
+            r.dr_finish_acting()
+        elif r.state == "dr_voting":
+            r.dr_advance_turn()          # کسی که رأی نداد، رد می‌شه
+        else:
+            return
+        arm_dr_timer(room_id)
+        await broadcast(room_id)
+
+    cancel_timer(room_id)
+    room_timers[room_id] = asyncio.create_task(runner())
 
 
 class NameBody(BaseModel):
@@ -57,8 +114,23 @@ async def ws_endpoint(ws: WebSocket, room_id: str, player_id: str):
         await ws.close()
         return
 
+    # عضویت را بررسی کن. بدون این، یک شناسهٔ قدیمی به‌عنوان «روح» وصل
+    # می‌شد: وضعیت را می‌گرفت ولی در فهرست بازیکن‌ها نبود و راهی هم
+    # نداشت بفهمد باید دوباره با اسمش وارد شود.
+    player = next((p for p in room.players if p.id == player_id), None)
+    if player is None:
+        await ws.send_json({"error": "not_in_room", "room_id": room.id})
+        await ws.close()
+        return
+
     connections.setdefault(room_id, {})[player_id] = ws
+
+    # برگشت از قطعی — بقیه باید ببینند که برگشته
+    was_offline = not player.connected
+    player.connected = True
     await ws.send_json(room.to_dict(for_player_id=player_id))
+    if was_offline:
+        await broadcast(room_id)
 
     try:
         while True:
@@ -76,6 +148,8 @@ async def ws_endpoint(ws: WebSocket, room_id: str, player_id: str):
                         room.start_who(int(data.get("rounds", 10)))
                     elif room.game_mode == "wl":
                         room.start_wl(int(data.get("rounds", 8)))
+                    elif room.game_mode == "dr":
+                        room.start_dr(int(data.get("seconds", 180)))
                     else:
                         room.game_mode = "faztoumim"
                         rpp = int(data.get("rounds_per_player", 1))
@@ -176,20 +250,74 @@ async def ws_endpoint(ws: WebSocket, room_id: str, player_id: str):
                     room.wl_play_again(int(data.get("rounds", 8)))
                     await broadcast(room_id)
 
+            # ── دکتر فندرسکی ──────────────────────────
+            elif action == "dr_launch":
+                doctor = room.current_doctor()
+                is_doctor = doctor is not None and doctor.id == player_id
+                if room.state == "dr_intro" and (is_doctor or player_id == room.host_id()):
+                    room.dr_launch()
+                    arm_dr_timer(room_id)
+                    await broadcast(room_id)
+
+            elif action == "dr_finish":
+                doctor = room.current_doctor()
+                is_doctor = doctor is not None and doctor.id == player_id
+                if room.state == "dr_acting" and (is_doctor or player_id == room.host_id()):
+                    room.dr_finish_acting()
+                    arm_dr_timer(room_id)
+                    await broadcast(room_id)
+
+            elif action == "dr_rate":
+                if room.state == "dr_voting":
+                    try:
+                        rating = int(data.get("rating", 0))
+                    except (TypeError, ValueError):
+                        rating = 0
+                    if 1 <= rating <= 10 and room.dr_rate(player_id, rating):
+                        pass                      # آخرین رأی — دور تموم شد
+                    arm_dr_timer(room_id)
+                    await broadcast(room_id)
+
+            elif action == "dr_next":
+                if room.state == "dr_reveal" and player_id == room.host_id():
+                    room.dr_next()
+                    arm_dr_timer(room_id)
+                    await broadcast(room_id)
+
+            elif action == "dr_play_again":
+                if room.state == "dr_ended" and player_id == room.host_id():
+                    room.dr_play_again(int(data.get("seconds", 180)))
+                    arm_dr_timer(room_id)
+                    await broadcast(room_id)
+
+            elif action == "return_to_lobby":
+                room.reset_to_lobby()
+                cancel_timer(room_id)
+                await broadcast(room_id)
+
             elif action == "exit":
                 # Explicit leave — remove player from room
                 connections.get(room_id, {}).pop(player_id, None)
                 room.players = [p for p in room.players if p.id != player_id]
                 if not room.players:
+                    cancel_timer(room_id)
                     connections.pop(room_id, None)
                     rooms.pop(room_id, None)
                 else:
+                    # اگه نوبتِ رأیِ همین نفر بود، نوبت باید جلو بره
+                    arm_dr_timer(room_id)
                     await broadcast(room_id)
                 return
 
     except WebSocketDisconnect:
-        # Keep the player in the room so they can reconnect after a refresh.
-        # Only remove their websocket from the active connections.
+        # قطعی اتصال هرگز بازیکن را از اتاق حذف نمی‌کند — فقط علامت
+        # می‌خورد که آفلاین است. حذف واقعی فقط با اکشن exit اتفاق می‌افتد.
         connections.get(room_id, {}).pop(player_id, None)
         if not connections.get(room_id):
             connections.pop(room_id, None)
+        current = rooms.get(room_id)
+        if current is not None:
+            gone = next((p for p in current.players if p.id == player_id), None)
+            if gone is not None and gone.connected:
+                gone.connected = False
+                await broadcast(room_id)

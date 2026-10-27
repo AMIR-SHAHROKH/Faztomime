@@ -3,480 +3,910 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"/>
+<meta name="theme-color" content="#130409"/>
 <title>فندرسکی</title>
+<link rel="icon" type="image/png" href="/static/img/favicon.png"/>
+<link rel="apple-touch-icon" href="/static/img/favicon.png"/>
+<link rel="preload" as="image" href="/static/img/logo.webp"/>
 <style>
+/* ══════════════════════════════════════════════════
+   فونت‌ها — میزبانی روی سرور خودمون، بدون CDN
+   Lalezar & Vazirmatn — SIL Open Font License 1.1
+   ══════════════════════════════════════════════════ */
+@font-face{
+  font-family:'Lalezar';font-style:normal;font-weight:400;font-display:swap;
+  src:url('/static/fonts/lalezar-arabic.woff2') format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face{
+  font-family:'Lalezar';font-style:normal;font-weight:400;font-display:swap;
+  src:url('/static/fonts/lalezar-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+@font-face{
+  font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;
+  src:url('/static/fonts/vazirmatn-arabic.woff2') format('woff2');
+  unicode-range:U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC;
+}
+@font-face{
+  font-family:'Vazirmatn';font-style:normal;font-weight:100 900;font-display:swap;
+  src:url('/static/fonts/vazirmatn-latin.woff2') format('woff2');
+  unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
+}
+
+/* ══════════════════════════════════════════════════
+   توکن‌ها — مخمل، طلا، و سه دنیای بازی
+   ══════════════════════════════════════════════════ */
+:root{
+  --velvet:#130409;
+  --velvet-2:#1E0810;
+  --stage:#2A0B12;
+  --curtain:#6B0F0D;
+  --curtain-dim:#490908;
+  --gold:#E9C46A;
+  --gold-hi:#F8D06E;
+  --gold-dim:#A8822F;
+  --gold-deep:#7A5C1E;
+  --cream:#F3E7CE;
+  --mauve:#A98F98;
+  --mauve-dim:#7A626C;
+  --ok:#3FA96B;
+  --bad:#D6435A;
+  --rule:rgba(233,196,106,.22);
+  --rule-soft:rgba(233,196,106,.12);
+  /* رنگ دنیای فعال — با data-mode عوض می‌شه */
+  --acc:#F2A13C;
+  --acc-ink:#2A1405;
+  --dis:'Lalezar','Vazirmatn',Tahoma,sans-serif;
+  --fa:'Vazirmatn','Noto Sans Arabic',Tahoma,sans-serif;
+  --col:26rem;
+}
+body[data-mode="faztoumim"]{--acc:#F2A13C;--acc-ink:#2A1405}
+body[data-mode="who"]     {--acc:#74D0E6;--acc-ink:#04202A}
+body[data-mode="wl"]      {--acc:#FF4D8D;--acc-ink:#2E0417}
+body[data-mode="dr"]      {--acc:#8CC63F;--acc-ink:#152003}
+
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{
-  font-family:Tahoma,'Segoe UI','Noto Sans Arabic',Arial,sans-serif;
-  background:#0c0c0c;color:#f1f5f9;direction:rtl;
+  font-family:var(--fa);
+  background:var(--velvet);
+  color:var(--cream);
+  direction:rtl;
+  font-size:16px;line-height:1.75;
   min-height:100vh;display:flex;flex-direction:column;align-items:center;
-  background-image:radial-gradient(ellipse at 50% 0%,rgba(129,140,248,.07) 0%,transparent 55%);
+  /* چین‌های پردهٔ مخمل + نور صحنه از بالا */
+  background-image:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.20) 0 2px,rgba(255,255,255,.012) 2px 40px,rgba(0,0,0,.20) 40px 42px),
+    radial-gradient(90% 32% at 50% -4%,color-mix(in srgb,var(--acc) 20%,transparent) 0%,transparent 70%),
+    radial-gradient(85% 40% at 50% 0%,rgba(107,15,13,.55) 0%,transparent 75%);
+  background-attachment:fixed;
+  transition:background-image .5s ease;
 }
 
-/* ─── game bar ─────────────────────────────────── */
+/* ── نوار لامپ‌ها (موتیف اصلی) ─────────────────── */
+.bulbs{
+  height:12px;width:100%;flex:none;
+  background-image:radial-gradient(circle at center,var(--gold) 0 2px,rgba(233,196,106,.3) 2.2px 3.2px,transparent 3.4px);
+  background-size:24px 12px;background-position:center;
+}
+.bulbs.lit{animation:bulbGlow 2.6s ease-in-out infinite}
+@keyframes bulbGlow{0%,100%{opacity:.55}50%{opacity:1}}
+
+/* ── نوار وصل شدن دوباره ─────────────────────────── */
+#reconnect-bar{
+  position:fixed;top:0;left:0;right:0;z-index:120;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  padding:.45rem .8rem;
+  background:linear-gradient(180deg,#5A2A08,#3A1A04);
+  border-bottom:1px solid var(--gold-dim);
+  color:var(--gold-hi);font-family:var(--dis);font-size:.98rem;line-height:1.6;
+  box-shadow:0 6px 18px rgba(0,0,0,.5)
+}
+.rc-dot{
+  width:.5rem;height:.5rem;border-radius:50%;background:var(--gold);
+  animation:bulbGlow 1s ease-in-out infinite
+}
+
+/* ── نوار بالای بازی ────────────────────────────── */
 #game-bar{
-  position:sticky;top:0;z-index:30;width:100%;max-width:26rem;
-  background:rgba(12,12,12,.92);backdrop-filter:blur(12px);
-  border-bottom:1px solid rgba(255,255,255,.05);
-  padding:.6rem 1rem .5rem;
+  position:sticky;top:0;z-index:30;width:100%;max-width:var(--col);
+  background:linear-gradient(180deg,rgba(23,6,17,.97),rgba(23,6,17,.88));
+  border-bottom:1px solid var(--rule);
+  padding:.55rem .9rem .45rem;
 }
 #game-bar.hidden{display:none}
-.bar-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.35rem}
-.bar-round{font-size:.68rem;font-weight:700;color:#7878a8;letter-spacing:.05em;flex:1}
-.bar-dots{display:flex;gap:.25rem;align-items:center}
-.bdot{width:.5rem;height:.5rem;border-radius:50%;opacity:.2;transition:opacity .4s,transform .3s}
-.bdot.on{opacity:1;transform:scale(1.2)}
+.bar-row{display:flex;align-items:center;gap:.5rem;margin-bottom:.4rem}
+.bar-round{font-family:var(--dis);font-size:.95rem;color:var(--gold);flex:1;line-height:1.4}
+.bar-dots{display:flex;gap:.28rem;align-items:center}
+.bdot{width:.52rem;height:.52rem;border-radius:50%;opacity:.25;transition:opacity .4s,transform .3s;box-shadow:0 0 0 1px rgba(0,0,0,.4)}
+.bdot.on{opacity:1;transform:scale(1.25);box-shadow:0 0 8px currentColor}
 .bar-exit{
-  background:none;border:1px solid rgba(255,255,255,.08);color:#7878a8;
-  font-size:.68rem;font-weight:700;font-family:inherit;
-  padding:.2rem .55rem;border-radius:.4rem;cursor:pointer;
-  transition:background .15s,border-color .15s,color .15s;margin-right:.2rem
+  background:none;border:1px solid var(--rule);color:var(--mauve);
+  font-size:.78rem;font-weight:700;font-family:inherit;
+  padding:.18rem .6rem;border-radius:.3rem;cursor:pointer;
+  transition:background .15s,border-color .15s,color .15s
 }
-.bar-exit:hover{background:rgba(239,68,68,.12);border-color:rgba(239,68,68,.3);color:#ef4444}
-.progress-track{height:3px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden}
+.bar-exit:hover{background:rgba(214,67,90,.14);border-color:rgba(214,67,90,.4);color:var(--bad)}
+.progress-track{height:4px;background:rgba(0,0,0,.45);border-radius:2px;overflow:hidden;box-shadow:inset 0 1px 2px rgba(0,0,0,.6)}
 .progress-fill{
   height:100%;border-radius:2px;
-  background:linear-gradient(90deg,#818cf8,#f472b6);
+  background:linear-gradient(90deg,var(--gold-deep),var(--gold),var(--acc));
+  box-shadow:0 0 10px color-mix(in srgb,var(--gold) 50%,transparent);
   transition:width .7s cubic-bezier(.4,0,.2,1)
 }
 
-/* ─── wrap ─────────────────────────────────────── */
-.wrap{width:100%;max-width:26rem;padding:1.3rem 1rem 4rem;display:flex;flex-direction:column;gap:.9rem}
+/* ── قاب ─────────────────────────────────────────── */
+.wrap{width:100%;max-width:var(--col);padding:1.1rem .9rem 4.5rem;display:flex;flex-direction:column;gap:.85rem}
 
-/* ─── screens ──────────────────────────────────── */
-.screen{display:none;flex-direction:column;gap:.9rem}
+/* ── صفحه‌ها ─────────────────────────────────────── */
+.screen{display:none;flex-direction:column;gap:.85rem}
 .screen.active{display:flex}
-@keyframes screenIn{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
-.fadein{animation:screenIn .3s cubic-bezier(.2,.8,.2,1) both}
+@keyframes screenIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.fadein{animation:screenIn .32s cubic-bezier(.2,.8,.2,1) both}
+.hidden{display:none !important}
+.tc{text-align:center}
+.row{display:flex;gap:.5rem}
 
-/* ─── glass cards ──────────────────────────────── */
+/* ── کارت صحنه ───────────────────────────────────── */
 .card{
-  background:rgba(255,255,255,.04);
-  backdrop-filter:blur(8px);
-  border:1px solid rgba(255,255,255,.07);
-  border-radius:1.25rem;padding:1.1rem
+  position:relative;
+  background:linear-gradient(180deg,var(--stage),var(--velvet-2));
+  border:1px solid var(--rule);
+  border-radius:.5rem;padding:1rem 1.05rem;
+  box-shadow:0 10px 30px rgba(0,0,0,.5),inset 0 1px 0 rgba(233,196,106,.10)
 }
-.card-title{font-size:.6rem;font-weight:700;color:#7878a8;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.65rem}
-
-/* ─── type ──────────────────────────────────────── */
-h1{font-size:2.9rem;font-weight:900;line-height:1}
-.grad{background:linear-gradient(135deg,#818cf8,#f472b6);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
-.sub{font-size:.82rem;color:#7878a8;margin-top:.25rem}
-.lbl{font-size:.6rem;font-weight:700;color:#7878a8;text-transform:uppercase;letter-spacing:.12em}
-.sentence{font-size:1.3rem;font-weight:900;color:#f1f5f9;margin-top:.3rem;line-height:1.45}
-
-/* ─── inputs ────────────────────────────────────── */
-input{
-  width:100%;padding:.8rem 1rem;
-  border:1.5px solid rgba(255,255,255,.08);border-radius:.9rem;
-  background:rgba(255,255,255,.04);color:#f1f5f9;font-size:1rem;font-family:inherit;
-  transition:border-color .2s,background .2s
+.card::after{
+  content:"";position:absolute;inset:4px;border:1px solid var(--rule-soft);
+  border-radius:.28rem;pointer-events:none
 }
-input::placeholder{color:#58587a}
-input:focus{outline:none;border-color:rgba(129,140,248,.5);background:rgba(255,255,255,.06)}
-input.code-input{direction:ltr;text-align:center;font-weight:900;letter-spacing:.3em;text-transform:uppercase;font-size:1.2rem}
+.card-title{
+  font-family:var(--dis);font-size:1.05rem;color:var(--gold);
+  margin-bottom:.55rem;line-height:1.5
+}
 
-/* ─── buttons ───────────────────────────────────── */
+/* ── تایپ ────────────────────────────────────────── */
+h1{font-family:var(--dis);font-weight:400;font-size:3.4rem;line-height:1.15;color:var(--gold)}
+.grad{color:var(--gold);text-shadow:0 0 26px rgba(233,196,106,.3)}
+.sub{font-size:.9rem;color:var(--mauve);margin-top:.1rem}
+.lbl{font-family:var(--dis);font-size:1rem;color:var(--gold-dim);line-height:1.6}
+.hint{font-size:.85rem;color:var(--mauve-dim);text-align:center;line-height:1.8}
+.sentence{
+  font-family:var(--dis);font-size:1.5rem;color:var(--cream);
+  margin-top:.2rem;line-height:1.6;text-wrap:balance
+}
+.divider{
+  display:flex;align-items:center;gap:.7rem;color:var(--gold-dim);
+  font-size:.82rem;font-family:var(--dis)
+}
+.divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--rule)}
+
+/* ── ورودی‌ها ────────────────────────────────────── */
+input,textarea{
+  width:100%;padding:.85rem 1rem;
+  border:1px solid var(--rule);border-radius:.4rem;
+  background:rgba(0,0,0,.35);color:var(--cream);
+  font-size:1rem;font-family:inherit;
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.45);
+  transition:border-color .2s,box-shadow .2s
+}
+input::placeholder,textarea::placeholder{color:var(--mauve-dim)}
+input:focus,textarea:focus{
+  outline:none;border-color:var(--gold);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.45),0 0 0 3px rgba(233,196,106,.16)
+}
+
+/* ── بلیت کد اتاق (ورودی خانه) ──────────────────── */
+.ticket{
+  position:relative;background:linear-gradient(180deg,#3A0E11,#22091A);
+  border:1px solid var(--gold-dim);border-radius:.5rem;padding:1.1rem 1.4rem .9rem;
+  box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 1px 0 rgba(233,196,106,.18)
+}
+/* سوراخ‌های پرفراژ دو طرف بلیت */
+.ticket::before,.ticket::after{
+  content:"";position:absolute;top:50%;width:16px;height:16px;border-radius:50%;
+  background:var(--velvet);margin-top:-8px;box-shadow:inset 0 0 0 1px var(--gold-dim)
+}
+.ticket::before{right:-9px}
+.ticket::after{left:-9px}
+.ticket-lbl{font-family:var(--dis);font-size:.92rem;color:var(--gold-dim);text-align:center;margin-bottom:.35rem}
+input.code-input{
+  direction:ltr;text-align:center;text-transform:uppercase;
+  font-family:var(--dis);font-size:2.6rem;letter-spacing:.42em;text-indent:.42em;
+  color:var(--gold-hi);background:transparent;border:none;box-shadow:none;padding:.1rem 0
+}
+input.code-input:focus{box-shadow:none;border:none}
+input.code-input::placeholder{color:rgba(233,196,106,.22)}
+
+/* ── دکمه‌ها ─────────────────────────────────────── */
 .btn{
-  width:100%;padding:.92rem;
-  background:#fff;color:#0c0c0c;
-  font-size:1.05rem;font-weight:900;font-family:inherit;
-  border:none;border-radius:.9rem;cursor:pointer;
-  transition:background .15s,transform .1s,box-shadow .2s;
-  box-shadow:0 4px 20px rgba(255,255,255,.07)
+  width:100%;padding:.9rem;
+  font-family:var(--dis);font-size:1.35rem;font-weight:400;line-height:1.6;
+  color:#2A1405;
+  background:linear-gradient(180deg,var(--gold-hi),var(--gold) 55%,var(--gold-dim));
+  border:none;border-bottom:3px solid var(--gold-deep);
+  border-radius:.45rem;cursor:pointer;
+  box-shadow:0 8px 22px rgba(233,196,106,.16);
+  transition:filter .15s,transform .08s,box-shadow .2s
 }
-.btn:hover{background:#e8e8e8;box-shadow:0 6px 26px rgba(255,255,255,.12)}
-.btn:active{transform:scale(.955);box-shadow:none}
-.btn:disabled{opacity:.2;cursor:not-allowed;box-shadow:none}
-.btn:disabled:active{transform:none}
-.btn-sm{width:auto;padding:.78rem 1.1rem}
+.btn:hover{filter:brightness(1.07)}
+.btn:active{transform:translateY(2px);border-bottom-width:1px;box-shadow:none}
+.btn:disabled{opacity:.32;cursor:not-allowed;box-shadow:none;filter:grayscale(.5)}
+.btn:disabled:active{transform:none;border-bottom-width:3px}
+.btn-sm{width:auto;padding:.8rem 1.2rem;font-size:1.1rem}
 .btn-ghost{
-  width:100%;padding:.8rem;background:transparent;color:#7878a8;
-  font-size:.92rem;font-weight:700;font-family:inherit;
-  border:1.5px solid rgba(255,255,255,.08);border-radius:.9rem;cursor:pointer;
-  transition:border-color .15s,color .15s,transform .1s
+  width:100%;padding:.75rem;background:transparent;color:var(--mauve);
+  font-size:1rem;font-family:var(--dis);line-height:1.6;
+  border:1px solid var(--rule);border-radius:.45rem;cursor:pointer;
+  transition:border-color .15s,color .15s,background .15s
 }
-.btn-ghost:hover{border-color:rgba(255,255,255,.2);color:#9090b0}
-.btn-ghost:active{transform:scale(.96)}
+.btn-ghost:hover{border-color:var(--gold-dim);color:var(--gold)}
+.btn-ghost:active{transform:translateY(1px)}
+.btn-link{
+  background:none;border:none;color:var(--gold-dim);font-family:var(--fa);
+  font-size:.92rem;cursor:pointer;padding:.4rem;text-decoration:underline;
+  text-underline-offset:4px;text-decoration-color:var(--rule)
+}
+.btn-link:hover{color:var(--gold)}
+/* دکمهٔ دعوت — نوار لامپ‌دار */
+.btn-share{
+  width:100%;padding:.8rem;
+  font-family:var(--dis);font-size:1.15rem;line-height:1.6;
+  color:var(--gold-hi);background:linear-gradient(180deg,var(--curtain),var(--curtain-dim));
+  border:1px solid var(--gold-dim);border-radius:.45rem;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:.5rem;
+  box-shadow:0 8px 20px rgba(0,0,0,.45);
+  transition:filter .15s,transform .08s
+}
+.btn-share:hover{filter:brightness(1.15)}
+.btn-share:active{transform:translateY(2px)}
+@keyframes pulseGold{0%,100%{box-shadow:0 8px 22px rgba(233,196,106,.16)}50%{box-shadow:0 8px 30px rgba(233,196,106,.4)}}
+.pulse-btn:not(:disabled){animation:pulseGold 2.4s ease-in-out infinite}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 
-/* ─── logo ──────────────────────────────────────── */
-.logo-block{display:flex;flex-direction:column;align-items:center;gap:.45rem;padding-top:1.2rem}
+/* ── سردر خانه ───────────────────────────────────── */
+.logo-block{display:flex;flex-direction:column;align-items:center;gap:.3rem;padding-top:.4rem}
+/* ── لوگوی اصلی ── */
+.logo-img{width:100%;max-width:19rem;height:auto;display:block;filter:drop-shadow(0 14px 34px rgba(0,0,0,.65))}
+@keyframes logoIn{from{opacity:0;transform:scale(.9) translateY(10px)}to{opacity:1;transform:none}}
+.logo-img{animation:logoIn .55s cubic-bezier(.2,.8,.2,1) both}
+/* روبان زیر لوگو — قبلاً توی خود تصویر بود، حالا متنش زندهست */
+.tagline{
+  display:flex;align-items:center;justify-content:center;gap:.6rem;
+  margin:-.7rem auto 0;padding:.35rem 1.2rem;max-width:max-content;
+  border:2px solid var(--gold-dim);border-radius:999px;
+  background:linear-gradient(180deg,#1C0A0C,#0E0406);
+  box-shadow:0 10px 24px rgba(0,0,0,.6),inset 0 1px 0 rgba(233,196,106,.16);
+  font-family:var(--dis);font-size:1.08rem;color:var(--gold);line-height:1.8;
+  animation:logoIn .55s .12s cubic-bezier(.2,.8,.2,1) both
+}
+.tagline .star{color:#C2314B;font-size:.78rem;line-height:1}
+/* ── مسکات ── */
+.mascot{
+  border-radius:50%;display:block;
+  border:3px solid var(--gold);
+  box-shadow:0 0 0 1px rgba(0,0,0,.6),0 12px 30px rgba(0,0,0,.6),0 0 34px rgba(233,196,106,.22)
+}
+.mascot-lg{width:8.5rem;height:8.5rem}
+.mascot-md{width:5.5rem;height:5.5rem}
+.mascot-sm{width:2.4rem;height:2.4rem;border-width:2px}
+/* حلقهٔ لامپ دور مسکات */
+.mascot-ring{position:relative;display:inline-grid;place-items:center;padding:.8rem}
+.mascot-ring::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background-image:radial-gradient(circle at center,var(--gold) 0 1.8px,transparent 2.4px);
+  background-size:15px 15px;
+  -webkit-mask:radial-gradient(circle,transparent 0 calc(50% - 7px),#000 calc(50% - 7px) 50%,transparent 50%);
+  mask:radial-gradient(circle,transparent 0 calc(50% - 7px),#000 calc(50% - 7px) 50%,transparent 50%);
+  animation:bulbGlow 2.6s ease-in-out infinite
+}
+.marquee{
+  position:relative;padding:1.1rem 1.6rem;border-radius:.5rem;
+  border:1px solid var(--gold-dim);
+  background:linear-gradient(180deg,rgba(107,15,13,.5),rgba(23,6,17,.5));
+  box-shadow:0 14px 40px rgba(0,0,0,.5),inset 0 0 40px rgba(107,15,13,.5)
+}
+.marquee .bulbs{position:absolute;left:0;right:0;width:auto}
+.marquee .bulbs.t{top:-6px}
+.marquee .bulbs.b{bottom:-6px}
+.home-orb{
+  position:fixed;border-radius:50%;pointer-events:none;z-index:-1;
+  filter:blur(60px);opacity:.5
+}
+#orb-a{width:16rem;height:16rem;background:rgba(107,15,13,.6);top:-4rem;right:-5rem}
+#orb-b{width:13rem;height:13rem;background:rgba(233,196,106,.14);bottom:2rem;left:-5rem}
+#orb-c{width:10rem;height:10rem;background:rgba(107,15,13,.4);bottom:-3rem;right:-3rem}
 
-/* ─── mood card ─────────────────────────────────── */
+/* ── کارت مود (ستارهٔ فازتومیم) ─────────────────── */
 .mood-card{
-  width:100%;border-radius:1.5rem;padding:2.2rem 1.5rem;
+  position:relative;width:100%;border-radius:.55rem;padding:2.1rem 1.4rem;
   text-align:center;
-  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 24px 60px rgba(0,0,0,.55)
+  border:3px solid var(--gold);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 22px 55px rgba(0,0,0,.6),inset 0 0 60px rgba(0,0,0,.25)
 }
-.mood-card .moji{font-size:5rem;display:block;margin-bottom:.65rem;line-height:1}
-.mood-card .mname{font-size:2.1rem;font-weight:900;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.winner-card::before,.who-winner-card::before,.mood-card::before{
+  content:"";position:absolute;inset:-3px;border-radius:.55rem;pointer-events:none;
+  background-image:radial-gradient(circle at center,rgba(255,255,255,.85) 0 1.6px,transparent 2px);
+  background-size:18px 18px;background-position:0 0;
+  -webkit-mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);
+  -webkit-mask-clip:content-box,border-box;-webkit-mask-composite:xor;
+  mask-image:linear-gradient(#000 0 0),linear-gradient(#000 0 0);
+  mask-clip:content-box,border-box;mask-composite:exclude;
+  opacity:.75
+}
+.mood-card .moji{font-size:4.6rem;display:block;margin-bottom:.4rem;line-height:1;filter:drop-shadow(0 4px 10px rgba(0,0,0,.5))}
+.mood-card .mname{font-family:var(--dis);font-size:2.3rem;color:#fff;line-height:1.35;text-shadow:0 3px 14px rgba(0,0,0,.55)}
 @keyframes moodIn{
-  0%  {transform:scale(0) rotate(-8deg);opacity:0}
-  55% {transform:scale(1.06) rotate(1.5deg);opacity:1}
-  75% {transform:scale(.97) rotate(-.5deg)}
+  0%{transform:scale(.7) rotate(-5deg);opacity:0}
+  60%{transform:scale(1.05) rotate(1deg);opacity:1}
   100%{transform:scale(1) rotate(0)}
 }
 .mood-bounce{animation:moodIn .5s cubic-bezier(.175,.885,.32,1.275) both}
-
-/* ─── mood grid ─────────────────────────────────── */
-.mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
-.mbtn{
-  padding:.82rem .48rem;border-radius:.85rem;border:none;
-  color:#fff;font-weight:900;font-size:.77rem;font-family:inherit;cursor:pointer;
-  transition:transform .12s,filter .12s,box-shadow .15s;
-  box-shadow:0 4px 14px rgba(0,0,0,.35)
-}
-.mbtn .moji{font-size:1.45rem;display:block;margin-bottom:.12rem}
-.mbtn:active{transform:scale(.89)}
-.mbtn:hover{filter:brightness(1.18);box-shadow:0 6px 20px rgba(0,0,0,.4)}
-.mbtn.voted{outline:3px solid rgba(255,255,255,.9);outline-offset:2px;filter:brightness(1.15)}
-.mbtn.dimmed{opacity:.28;pointer-events:none;transform:scale(.94)}
-@keyframes mbtnIn{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:scale(1)}}
-
-/* ─── player list ───────────────────────────────── */
-.pitem{display:flex;align-items:center;gap:.7rem;padding:.48rem 0;border-bottom:1px solid rgba(255,255,255,.04)}
-.pitem:last-child{border-bottom:none}
-@keyframes playerIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
-.avatar{width:2rem;height:2rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;color:#fff;flex-shrink:0;font-size:.85rem}
-.pname{font-weight:700;color:#f1f5f9;flex:1}
-.badge{font-size:.58rem;background:rgba(255,255,255,.08);color:#9090b0;padding:.12rem .44rem;border-radius:999px;letter-spacing:.03em}
-.badge-you{font-size:.6rem;color:#7878a8}
-
-/* ─── rounds picker ─────────────────────────────── */
-.rounds-row{
-  display:flex;align-items:center;justify-content:space-between;
-  padding:.72rem 1rem;background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.07);border-radius:.9rem
-}
-.rounds-lbl{font-size:.88rem;font-weight:700;color:#c0c0e0}
-.rounds-ctrl{display:flex;align-items:center;gap:.65rem}
-.rbtn{
-  width:2rem;height:2rem;border-radius:.45rem;
-  border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04);
-  color:#9090b0;font-size:1.1rem;font-weight:900;cursor:pointer;
-  display:flex;align-items:center;justify-content:center;
-  transition:background .1s,color .1s,transform .1s
-}
-.rbtn:hover{background:rgba(255,255,255,.1);color:#fff}
-.rbtn:active{transform:scale(.88)}
-#rounds-val,#again-rounds-val{font-size:1.25rem;font-weight:900;color:#f1f5f9;min-width:1.6rem;text-align:center}
-
-/* ─── score rows ────────────────────────────────── */
-@keyframes rowSlide{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
-.srow{display:flex;align-items:center;gap:.55rem;padding:.32rem .38rem;border-radius:.45rem;transition:background .3s}
-.srow.hl{background:rgba(255,255,255,.05)}
-.srank{font-weight:900;color:#58587a;font-size:.75rem;min-width:1rem;text-align:left;direction:ltr}
-.sname{font-weight:700;color:#f1f5f9;flex:1;text-align:right}
-.spts{font-weight:900;color:#f1f5f9;font-size:.85rem;white-space:nowrap}
-.sdelta{font-size:.72rem;font-weight:900;color:#4ade80;margin-right:.28rem}
-
-/* ─── voter dots ────────────────────────────────── */
-.voter-dots{display:flex;gap:.35rem;justify-content:center;flex-wrap:wrap;margin-top:.5rem}
-.vdot{
-  width:1.9rem;height:1.9rem;border-radius:50%;
-  display:flex;align-items:center;justify-content:center;
-  font-size:.68rem;font-weight:900;color:#fff;
-}
-.vdot.pending{opacity:.14;transform:scale(.8)}
-@keyframes dotVote{0%{transform:scale(.4)}60%{transform:scale(1.35)}100%{transform:scale(1)}}
-.vdot.done{opacity:1;animation:dotVote .42s cubic-bezier(.175,.885,.32,1.275) both}
-
-/* ─── spotlight (actor display on watching screen) ── */
-.spotlight{
-  display:flex;align-items:center;gap:.8rem;padding:.85rem 1rem;
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);border-radius:1rem
-}
-.sp-av{width:3rem;height:3rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:1.25rem;font-weight:900;color:#fff;flex-shrink:0}
-.sp-name{font-size:1rem;font-weight:700;color:#f1f5f9}
-.sp-sub{font-size:.74rem;color:#7878a8;margin-top:.1rem}
-
-/* ─── wait progress ─────────────────────────────── */
-.wait-prog{
-  display:flex;flex-direction:column;align-items:center;gap:.5rem;
-  padding:1.3rem;background:rgba(255,255,255,.04);
-  border:1px solid rgba(255,255,255,.07);border-radius:1.25rem
-}
-.wait-num{font-size:2.2rem;font-weight:900;color:#f1f5f9}
-.wait-lbl{font-size:.78rem;color:#7878a8}
-.wait-track{width:100%;height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
-.wait-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#818cf8,#f472b6);transition:width .5s cubic-bezier(.4,0,.2,1)}
-
-/* ─── room code ─────────────────────────────────── */
-.room-code-btn{
-  font-size:3rem;font-weight:900;color:#f1f5f9;letter-spacing:.25em;
-  direction:ltr;cursor:pointer;background:none;border:none;font-family:inherit;
-  padding:.2rem .5rem;border-radius:.5rem;
-  transition:background .15s,color .15s
-}
-.room-code-btn:hover{background:rgba(255,255,255,.04);color:#818cf8}
-.room-code-btn:active{background:rgba(255,255,255,.08)}
-
-/* ─── toast ─────────────────────────────────────── */
-#toast{
-  position:fixed;bottom:1.8rem;left:50%;transform:translateX(-50%) translateY(.8rem);
-  background:linear-gradient(135deg,#818cf8,#f472b6);
-  color:#fff;font-size:.84rem;font-weight:900;
-  padding:.5rem 1.1rem;border-radius:999px;
-  opacity:0;transition:opacity .22s,transform .22s;
-  pointer-events:none;white-space:nowrap;z-index:100;
-  box-shadow:0 4px 24px rgba(129,140,248,.4)
-}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-
-/* ─── winner card ───────────────────────────────── */
-@keyframes shimmer{
-  0%  {background-position:200% center}
-  100%{background-position:-200% center}
-}
-.winner-card{border-radius:1.5rem;padding:1.7rem;text-align:center;background-size:300% auto;animation:shimmer 4s linear infinite}
-.wlbl{font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.5)}
-.wname{font-size:2rem;font-weight:900;color:#fff;margin-top:.25rem}
-.wscore{font-size:1rem;color:rgba(255,255,255,.55);margin-top:.15rem}
-
-/* ─── divider ───────────────────────────────────── */
-.divider{display:flex;align-items:center;gap:.55rem;color:#58587a;font-size:.75rem}
-.divider::before,.divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.05)}
-
-/* ─── big center ────────────────────────────────── */
-.big-center{text-align:center;padding:1.4rem 0}
-.big-emoji{font-size:5rem;display:block}
-.big-name{font-size:2rem;font-weight:900;color:#f1f5f9;margin-top:.45rem}
-.big-sub{font-size:1rem;color:#7878a8;margin-top:.25rem}
-
-/* ─── core animations ───────────────────────────── */
-@keyframes wiggle{0%,100%{transform:rotate(-2deg) scale(1.01)}50%{transform:rotate(2deg) scale(1.03)}}
-.wiggle{animation:wiggle 1.9s ease-in-out infinite}
-@keyframes bonce{0%,100%{transform:translateY(0)}50%{transform:translateY(-.45rem)}}
-.bounce{animation:bonce .9s ease-in-out infinite}
-@keyframes pbtn{0%,100%{box-shadow:0 4px 20px rgba(255,255,255,.07)}50%{box-shadow:0 4px 30px rgba(255,255,255,.18)}}
-.pulse-btn{animation:pbtn 2.2s ease-in-out infinite}
-@keyframes popIn{0%{transform:scale(.5) rotate(-4deg);opacity:0}65%{transform:scale(1.05) rotate(.5deg)}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes wiggle{0%,100%{transform:rotate(-.5deg)}50%{transform:rotate(.5deg)}}
+.wiggle{animation:moodIn .5s cubic-bezier(.175,.885,.32,1.275) both,wiggle 4s 1s ease-in-out infinite}
+@keyframes popIn{0%{transform:scale(.75);opacity:0}60%{transform:scale(1.04);opacity:1}100%{transform:scale(1)}}
 .pop{animation:popIn .45s cubic-bezier(.175,.885,.32,1.275) both}
 
-.hidden{display:none!important}
-.row{display:flex;gap:.5rem}
-.hint{color:#58587a;font-size:.8rem;text-align:center}
-.tc{text-align:center}
-
-/* ─── personal rank card ──────────────────── */
-.my-rank-card{border-radius:1.4rem;padding:1.5rem;text-align:center;width:100%}
-.rank-num{font-size:3.2rem;font-weight:900;color:#fff;line-height:1;margin:.2rem 0}
-.rank-lbl{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.55)}
-.rank-score{font-size:.95rem;color:rgba(255,255,255,.65);margin-top:.15rem}
-
-/* ─── confetti ────────────────────────────── */
-#confetti-wrap{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;overflow:hidden;z-index:50}
-@keyframes cpfall{
-  0%  {opacity:1;transform:translateY(-10px) rotate(0deg)}
-  85% {opacity:1}
-  100%{opacity:0;transform:translateY(105vh) rotate(var(--spin))}
+/* ── شبکهٔ مودها ─────────────────────────────────── */
+.mood-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
+.mbtn{
+  position:relative;
+  padding:.75rem .5rem;border:1px solid var(--gold-dim);
+  border-radius:.4rem;color:#fff;
+  font-family:var(--dis);font-size:1.02rem;line-height:1.4;
+  cursor:pointer;text-align:center;
+  box-shadow:0 5px 14px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.18),inset 0 -8px 18px rgba(0,0,0,.28);
+  transition:transform .1s,filter .15s,opacity .2s
 }
-.cp{position:absolute;top:0;border-radius:2px;animation:cpfall linear forwards}
+/* خط طلایی داخلی — پلاک صحنه */
+.mbtn::after{
+  content:"";position:absolute;inset:3px;border-radius:.25rem;
+  border:1px solid rgba(233,196,106,.28);pointer-events:none
+}
+.mbtn .moji{display:block;font-size:1.7rem;line-height:1.2;margin-bottom:.1rem}
+.mbtn:active{transform:scale(.95)}
+.mbtn.dimmed{opacity:.22;filter:grayscale(.7)}
+.mbtn.voted{outline:3px solid var(--gold);outline-offset:2px;transform:scale(1.03)}
+@keyframes mbtnIn{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 
-/* ─── home screen ambient orbs ──────────── */
-.home-orb{position:fixed;border-radius:50%;pointer-events:none;filter:blur(100px);z-index:0}
-#orb-a{width:26rem;height:26rem;background:#818cf8;opacity:.11;top:-7rem;right:-7rem;animation:orbA 14s ease-in-out infinite}
-#orb-b{width:20rem;height:20rem;background:#f472b6;opacity:.09;bottom:8rem;left:-6rem;animation:orbB 18s ease-in-out infinite 3s}
-#orb-c{width:14rem;height:14rem;background:#34d399;opacity:.07;top:55%;right:0;animation:orbC 11s ease-in-out infinite 6s}
-@keyframes orbA{0%,100%{transform:translate(0,0)}40%{transform:translate(30px,-40px)}70%{transform:translate(-15px,25px)}}
-@keyframes orbB{0%,100%{transform:translate(0,0)}35%{transform:translate(-25px,-20px)}70%{transform:translate(20px,30px)}}
-@keyframes orbC{0%,100%{transform:translate(0,0)}50%{transform:translate(12px,-30px)}}
+/* ── نورافکن (تماشا) ─────────────────────────────── */
+.spotlight{
+  display:flex;align-items:center;gap:.8rem;
+  padding:1rem;border-radius:.5rem;
+  border:1px solid var(--rule);
+  background:radial-gradient(80% 130% at 50% -20%,color-mix(in srgb,var(--acc) 28%,transparent),rgba(34,9,26,.9))
+}
+.spotlight .pav{box-shadow:0 0 22px rgba(233,196,106,.35),0 2px 8px rgba(0,0,0,.5)}
+.sp-name{font-family:var(--dis);font-size:1.5rem;color:var(--cream);line-height:1.35}
+.sp-sub{font-size:.82rem;color:var(--mauve)}
 
-/* ─── logo float ─────────────────────────── */
-@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 
-/* ─── home form entrance ─────────────────── */
-@keyframes homeIn{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+/* ══════════════════════════════════════════════════
+   آواتارها — ده تیپ مختلف از همون سیبِ فندرسکی
+   یک تصویر + فیلتر رنگ + وسیلهٔ طلایی. بدون فایل اضافه.
+   ══════════════════════════════════════════════════ */
+.pav{
+  position:relative;display:inline-block;vertical-align:middle;flex:none;border-radius:50%;
+  background:var(--velvet-2);
+  border:2px solid var(--pav-ring,var(--gold));
+  box-shadow:0 2px 8px rgba(0,0,0,.5)
+}
+.pav::before{
+  content:"";position:absolute;inset:0;border-radius:50%;
+  background:url('/static/img/mascot.webp') center 46%/122% no-repeat;
+  filter:var(--pav-f,none)
+}
+.pav::after{
+  content:"";position:absolute;left:var(--pl,50%);translate:-50% 0;
+  width:var(--pw);top:var(--pt);aspect-ratio:var(--par,2/1);
+  background:var(--pp) center/contain no-repeat;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.6));
+  pointer-events:none
+}
+.pav-xs{width:1.9rem;height:1.9rem;border-width:1.5px}
+.pav-sm{width:2.2rem;height:2.2rem}
+.pav-md{width:3.2rem;height:3.2rem}
+.pav-lg{width:5rem;height:5rem;border-width:3px}
+.pav.pending{opacity:.24;filter:grayscale(.85)}
+.pav.offline{opacity:.4;filter:grayscale(.9)}
+.badge-off{
+  font-size:.66rem;font-weight:700;color:var(--mauve-dim);
+  border:1px solid var(--rule-soft);border-radius:.25rem;padding:0 .3rem
+}
+.pav.done{box-shadow:0 0 0 2px var(--gold),0 0 12px rgba(233,196,106,.45)}
 
-/* ─── mode selector (lobby) ──────────────── */
-.mode-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:.6rem}
+.pav0{--pav-f:none;--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 15%22><path d=%22M2 13.5V2.5L7.2 7.5L12 .8L16.8 7.5L22 2.5v11z%22 fill=%22%23E9C46A%22 stroke=%22%237A5C1E%22 stroke-width=%221%22 stroke-linejoin=%22round%22/></svg>");--pw:62%;--pt:-30%;--par:24/15}
+.pav1{--pav-f:hue-rotate(28deg) saturate(1.15) brightness(1.12);--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 34 11%22><rect x=%221%22 y=%221%22 width=%2213.5%22 height=%229%22 rx=%223.4%22 fill=%22%231A1013%22 stroke=%22%23E9C46A%22 stroke-width=%221.1%22/><rect x=%2219.5%22 y=%221%22 width=%2213.5%22 height=%229%22 rx=%223.4%22 fill=%22%231A1013%22 stroke=%22%23E9C46A%22 stroke-width=%221.1%22/><path d=%22M14.5 4.4h5%22 stroke=%22%23E9C46A%22 stroke-width=%221.6%22/></svg>");--pw:84%;--pt:32%;--par:34/11}
+.pav2{--pav-f:hue-rotate(88deg) saturate(.95);--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 34 12%22><path d=%22M17 4.2C13.2-.6 2.6.2 1.4 6.2c5 4.8 11.6 2.8 15.6-1.4 4 4.2 10.6 6.2 15.6 1.4C31.4.2 20.8-.6 17 4.2z%22 fill=%22%231A1013%22 stroke=%22%237A5C1E%22 stroke-width=%22.7%22/></svg>");--pw:68%;--pt:54%;--par:34/12}
+.pav3{--pav-f:hue-rotate(-52deg) saturate(.9) brightness(.92);--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 28 14%22><path d=%22M2.5 13C1 6.4 3 2 7.4 1c-.4 5 1.4 8.4 3.6 11z%22 fill=%22%238C1220%22 stroke=%22%23E9C46A%22 stroke-width=%22.9%22 stroke-linejoin=%22round%22/><path d=%22M25.5 13C27 6.4 25 2 20.6 1c.4 5-1.4 8.4-3.6 11z%22 fill=%22%238C1220%22 stroke=%22%23E9C46A%22 stroke-width=%22.9%22 stroke-linejoin=%22round%22/></svg>");--pw:84%;--pt:-26%;--par:28/14}
+.pav4{--pav-f:hue-rotate(16deg) saturate(1.25) brightness(1.06);--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 20%22><path d=%22M10 2l7 16H3z%22 fill=%22%238C1220%22 stroke=%22%23E9C46A%22 stroke-width=%221.1%22 stroke-linejoin=%22round%22/><path d=%22M5.4 12.4h9.2%22 stroke=%22%23E9C46A%22 stroke-width=%221.3%22/><circle cx=%2210%22 cy=%222%22 r=%222.1%22 fill=%22%23F8D06E%22/></svg>");--pw:48%;--pt:-34%;--par:20/20}
+.pav5{--pav-f:hue-rotate(140deg) saturate(.8);--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 20 24%22><circle cx=%2210%22 cy=%228%22 r=%227%22 fill=%22rgba(255,255,255,.16)%22 stroke=%22%23E9C46A%22 stroke-width=%221.7%22/><path d=%22M10 15.2V23%22 stroke=%22%23E9C46A%22 stroke-width=%221.5%22 stroke-linecap=%22round%22/></svg>");--pw:40%;--pt:22%;--pl:66%;--par:20/24}
+.pav6{--pav-f:hue-rotate(-24deg) saturate(1.1) brightness(1.08);--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 12%22><path d=%22M2 2l8 4-8 4z%22 fill=%22%238C1220%22 stroke=%22%23E9C46A%22 stroke-width=%221%22 stroke-linejoin=%22round%22/><path d=%22M22 2l-8 4 8 4z%22 fill=%22%238C1220%22 stroke=%22%23E9C46A%22 stroke-width=%221%22 stroke-linejoin=%22round%22/><rect x=%2210%22 y=%223.4%22 width=%224%22 height=%225.2%22 rx=%221.4%22 fill=%22%23E9C46A%22/></svg>");--pw:58%;--pt:74%;--par:24/12}
+.pav7{--pav-f:hue-rotate(185deg) saturate(.85);--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 15%22><rect x=%226.2%22 y=%221%22 width=%2211.6%22 height=%229.6%22 fill=%22%231A1013%22 stroke=%22%23E9C46A%22 stroke-width=%221%22/><rect x=%226.2%22 y=%226.6%22 width=%2211.6%22 height=%222.4%22 fill=%22%23E9C46A%22/><rect x=%221%22 y=%2210.4%22 width=%2222%22 height=%222.8%22 rx=%221.4%22 fill=%22%231A1013%22 stroke=%22%23E9C46A%22 stroke-width=%221%22/></svg>");--pw:68%;--pt:-30%;--par:24/15}
+.pav8{--pav-f:brightness(.7) saturate(1.3);--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 16 16%22><path d=%22M8 0l1.9 6.1L16 8l-6.1 1.9L8 16l-1.9-6.1L0 8l6.1-1.9z%22 fill=%22%23F8D06E%22 stroke=%22%237A5C1E%22 stroke-width=%22.5%22/></svg>");--pw:34%;--pt:-12%;--pl:78%;--par:16/16}
+.pav9{--pav-f:saturate(.22) brightness(1.18);--pp:url("data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 28 10%22><ellipse cx=%2214%22 cy=%225%22 rx=%2212%22 ry=%223.6%22 fill=%22none%22 stroke=%22%23F8D06E%22 stroke-width=%222.2%22/></svg>");--pw:80%;--pt:-20%;--par:28/10}
+
+/* ── نقطه‌های رأی ────────────────────────────────── */
+.voter-dots{display:flex;flex-wrap:wrap;gap:.4rem;justify-content:center}
+.voter-dots .pav{transition:opacity .3s,box-shadow .3s,filter .3s}
+
+/* ── انتظار ──────────────────────────────────────── */
+.big-center{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding-top:.8rem}
+.big-emoji{font-size:4.2rem;line-height:1}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+.bounce{animation:bob 1.6s ease-in-out infinite}
+.big-name{font-family:var(--dis);font-size:1.7rem;color:var(--cream);text-align:center;line-height:1.4}
+.wait-prog{text-align:center}
+.wait-num{font-family:var(--dis);font-size:2.6rem;color:var(--gold);line-height:1.2}
+.wait-lbl{font-size:.85rem;color:var(--mauve)}
+.wait-track{height:8px;background:rgba(0,0,0,.45);border-radius:4px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.wait-fill{height:100%;background:linear-gradient(90deg,var(--gold-deep),var(--gold));transition:width .5s ease}
+
+/* ── جدول امتیاز ─────────────────────────────────── */
+.srow{
+  display:flex;align-items:center;gap:.6rem;flex-direction:row-reverse;
+  padding:.5rem .6rem;border-radius:.35rem;
+  border-bottom:1px solid var(--rule-soft)
+}
+.srow:last-child{border-bottom:none}
+.srow.hl{background:color-mix(in srgb,var(--gold) 12%,transparent);box-shadow:inset 0 0 0 1px var(--rule)}
+.srank{font-family:var(--dis);font-size:1.1rem;color:var(--gold-dim);min-width:1.4rem;text-align:center}
+.sname{flex:1;font-weight:700;font-size:.98rem;color:var(--cream)}
+.spts{font-family:var(--dis);font-size:1.15rem;color:var(--gold);white-space:nowrap}
+.sdelta{color:var(--ok);font-size:.85rem;margin-left:.3rem}
+.badge-you{
+  font-family:var(--fa);font-size:.7rem;font-weight:700;color:var(--acc);
+  border:1px solid color-mix(in srgb,var(--acc) 45%,transparent);
+  border-radius:.25rem;padding:0 .3rem
+}
+@keyframes rowSlide{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+/* ── لابی: بازیکن‌ها ─────────────────────────────── */
+.pitem{
+  display:flex;align-items:center;gap:.6rem;padding:.45rem .2rem;
+  border-bottom:1px solid var(--rule-soft)
+}
+.pitem:last-child{border-bottom:none}
+.avatar{
+  width:2.2rem;height:2.2rem;border-radius:50%;flex:none;
+  display:grid;place-items:center;color:#fff;font-family:var(--dis);font-size:1.05rem;
+  border:1px solid rgba(0,0,0,.4);box-shadow:0 2px 8px rgba(0,0,0,.4)
+}
+.pname{flex:1;font-weight:700;color:var(--cream)}
+.badge{
+  font-size:.7rem;font-weight:700;color:var(--gold);
+  border:1px solid var(--rule);border-radius:.25rem;padding:0 .35rem
+}
+@keyframes playerIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+
+/* ── کد اتاق در لابی ─────────────────────────────── */
+.room-code-btn{
+  font-family:var(--dis);font-size:2.9rem;letter-spacing:.3em;text-indent:.3em;
+  direction:ltr;color:var(--gold-hi);line-height:1.35;
+  background:linear-gradient(180deg,#3A0E11,#22091A);
+  border:1px solid var(--gold-dim);border-radius:.45rem;
+  padding:.35rem 1.4rem;cursor:pointer;width:100%;
+  box-shadow:0 10px 28px rgba(0,0,0,.5),inset 0 1px 0 rgba(233,196,106,.2);
+  transition:filter .15s,transform .08s
+}
+.room-code-btn:hover{filter:brightness(1.12)}
+.room-code-btn:active{transform:translateY(2px)}
+
+/* ── انتخابگر بازی ───────────────────────────────── */
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .modecard{
-  padding:.85rem .6rem;border-radius:1rem;
-  border:2px solid rgba(255,255,255,.07);background:rgba(255,255,255,.03);
-  cursor:pointer;text-align:center;transition:border-color .2s,background .2s,transform .1s
+  padding:.75rem .35rem;border-radius:.4rem;text-align:center;cursor:pointer;
+  border:1px solid var(--rule);background:rgba(0,0,0,.3);
+  transition:border-color .2s,background .2s,transform .1s
 }
 .modecard:active{transform:scale(.96)}
-.modecard.on{border-color:#818cf8;background:rgba(129,140,248,.1)}
-.modecard .mc-emoji{font-size:1.8rem;display:block;margin-bottom:.3rem}
-.modecard .mc-name{font-size:.82rem;font-weight:900;color:#f1f5f9}
-.modecard .mc-sub{font-size:.62rem;color:#58587a;margin-top:.15rem}
+.modecard .mc-emoji{font-size:1.7rem;display:block;line-height:1.3}
+.modecard .mc-name{font-family:var(--dis);font-size:1rem;color:var(--cream);line-height:1.4}
+.modecard .mc-sub{font-size:.68rem;color:var(--mauve-dim);line-height:1.5}
+.modecard.on{
+  border-color:var(--mc);background:color-mix(in srgb,var(--mc) 16%,transparent);
+  box-shadow:0 0 0 1px var(--mc),0 6px 18px color-mix(in srgb,var(--mc) 25%,transparent)
+}
+.modecard.on .mc-name{color:var(--mc)}
+#mode-faztoumim{--mc:#F2A13C}
+#mode-who{--mc:#74D0E6}
+#mode-wl{--mc:#FF4D8D}
+#mode-dr{--mc:#8CC63F}
 
-/* ─── WHO game ───────────────────────────── */
+/* ── تعداد دور ───────────────────────────────────── */
+.rounds-row{
+  display:flex;align-items:center;justify-content:space-between;gap:.6rem;
+  padding:.55rem .8rem;border:1px solid var(--rule);border-radius:.4rem;
+  background:rgba(0,0,0,.28)
+}
+.rounds-lbl{font-family:var(--dis);font-size:1rem;color:var(--gold-dim)}
+.rounds-ctrl{display:flex;align-items:center;gap:.55rem}
+.rounds-ctrl span{font-family:var(--dis);font-size:1.4rem;color:var(--gold);min-width:1.8rem;text-align:center}
+.rbtn{
+  width:2rem;height:2rem;border-radius:.3rem;cursor:pointer;
+  background:rgba(233,196,106,.1);border:1px solid var(--rule);
+  color:var(--gold);font-size:1.15rem;font-family:var(--fa);line-height:1
+}
+.rbtn:active{transform:scale(.92)}
+
+/* ── جدول امتیاز کل لابی ────────────────────────── */
+.sb-header{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:.5rem}
+.sb-title{font-family:var(--dis);font-size:1.05rem;color:var(--gold)}
+.sb-games{font-size:.75rem;color:var(--mauve-dim)}
+.sb-row{
+  position:relative;display:flex;align-items:center;gap:.55rem;flex-direction:row-reverse;
+  padding:.45rem .55rem;border-radius:.35rem;overflow:hidden;margin-bottom:.25rem;
+  background:rgba(0,0,0,.25);animation:rowSlide .35s both
+}
+.sb-bar{
+  position:absolute;inset-inline-end:0;top:0;bottom:0;width:var(--bar-w);
+  background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--gold) 16%,transparent));
+  animation:barGrow .7s cubic-bezier(.3,1,.4,1) both;z-index:0
+}
+@keyframes barGrow{from{width:0}to{width:var(--bar-w)}}
+.sb-row>*:not(.sb-bar){position:relative;z-index:1}
+.sb-row-1{box-shadow:inset 0 0 0 1px var(--rule)}
+.sb-crown{font-size:1.05rem}
+.sb-rank{font-family:var(--dis);font-size:1rem;color:var(--gold-dim);min-width:1.2rem;text-align:center}
+.sb-av{width:1.8rem;height:1.8rem;border-radius:50%;display:grid;place-items:center;color:#fff;font-family:var(--dis);font-size:.9rem;flex:none}
+.sb-name{flex:1;font-weight:700;font-size:.92rem;color:var(--cream)}
+.sb-name-me{color:var(--gold)}
+.sb-pts{font-family:var(--dis);font-size:1.1rem;color:var(--gold)}
+
+/* ── جعبهٔ سوال (کدوم‌تون؟) ─────────────────────── */
 .question-box{
-  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);
-  border-radius:1.25rem;padding:1.2rem 1rem;text-align:center
+  border:1px solid color-mix(in srgb,var(--acc) 35%,transparent);
+  border-radius:.5rem;padding:1rem;
+  background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 10%,transparent),rgba(0,0,0,.3))
 }
-.question-text{font-size:1.2rem;font-weight:900;color:#f1f5f9;line-height:1.5;margin-top:.3rem}
-.who-q-input{
-  width:100%;padding:.75rem 1rem;margin-top:.6rem;
-  border:1.5px solid rgba(255,255,255,.1);border-radius:.75rem;
-  background:rgba(255,255,255,.05);color:#f1f5f9;font-size:.95rem;font-family:inherit;
-  transition:border-color .2s
+.question-text{
+  font-family:var(--dis);font-size:1.4rem;color:var(--cream);
+  line-height:1.6;margin-top:.25rem;text-wrap:balance
 }
-.who-q-input:focus{outline:none;border-color:rgba(129,140,248,.5)}
-.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:.55rem}
+.who-q-input{font-size:.95rem}
+
+/* ── شبکهٔ رأی به آدم‌ها ─────────────────────────── */
+.vote-grid{display:grid;grid-template-columns:1fr 1fr;gap:.5rem}
 .vote-btn{
-  padding:.85rem .5rem;border-radius:1rem;border:2px solid rgba(255,255,255,.07);
-  background:rgba(255,255,255,.04);color:#f1f5f9;
-  font-weight:700;font-size:.9rem;font-family:inherit;cursor:pointer;
-  display:flex;align-items:center;gap:.5rem;
-  transition:border-color .2s,background .2s,transform .1s,box-shadow .2s
+  display:flex;align-items:center;gap:.5rem;padding:.6rem;cursor:pointer;
+  border:1px solid var(--rule);border-radius:.4rem;
+  background:rgba(0,0,0,.3);color:var(--cream);font-family:inherit;
+  transition:border-color .15s,transform .1s,opacity .2s
 }
-.vote-btn:active{transform:scale(.93)}
-.vote-btn:hover{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07)}
-.vote-btn.chosen{border-color:#818cf8;background:rgba(129,140,248,.15);box-shadow:0 0 14px rgba(129,140,248,.2)}
-.vote-btn.dimmed{opacity:.25;pointer-events:none}
-.vote-av{width:1.8rem;height:1.8rem;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.75rem;font-weight:900;color:#fff;flex-shrink:0}
-.vote-name{flex:1;text-align:right}
-@keyframes vbtnIn{from{opacity:0;transform:scale(.88)}to{opacity:1;transform:scale(1)}}
+.vote-btn:active{transform:scale(.96)}
+.vote-av{width:2rem;height:2rem;border-radius:50%;flex:none;display:grid;place-items:center;color:#fff;font-family:var(--dis);font-size:.95rem}
+.vote-name{font-weight:700;font-size:.95rem;text-align:start;flex:1}
+.vote-btn.dimmed{opacity:.2}
+.vote-btn.chosen{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold),0 6px 18px rgba(233,196,106,.2)}
+@keyframes vbtnIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ── کارت برنده / بازنده ─────────────────────────── */
 .who-winner-card{
-  width:100%;border-radius:1.5rem;padding:1.8rem 1.5rem;text-align:center;
-  box-shadow:0 0 0 1px rgba(255,255,255,.06),0 20px 50px rgba(0,0,0,.5)
+  width:100%;border-radius:.55rem;padding:1.7rem 1.2rem;text-align:center;
+  border:3px solid var(--gold);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 22px 55px rgba(0,0,0,.6)
 }
-.who-winner-name{font-size:2.4rem;font-weight:900;color:#fff;margin-top:.3rem}
-.who-winner-votes{font-size:.9rem;color:rgba(255,255,255,.6);margin-top:.2rem}
+.who-winner-name{font-family:var(--dis);font-size:2.1rem;color:#fff;line-height:1.35;text-shadow:0 3px 12px rgba(0,0,0,.5)}
+.who-winner-votes{font-size:.92rem;color:rgba(255,255,255,.8);font-weight:700}
+.loser-card{
+  width:100%;border-radius:.55rem;padding:1.5rem 1.2rem;text-align:center;
+  border:3px solid var(--gold);background:linear-gradient(180deg,var(--curtain),var(--curtain-dim));
+  box-shadow:0 22px 55px rgba(0,0,0,.6)
+}
+.loser-lbl{font-family:var(--dis);font-size:1rem;color:var(--gold)}
+.loser-name{font-family:var(--dis);font-size:2.2rem;color:#fff;line-height:1.35}
+.loser-score{font-size:.9rem;color:rgba(255,255,255,.75)}
+.winner-card{
+  position:relative;border-radius:.55rem;padding:1.5rem 1.2rem;text-align:center;
+  border:3px solid var(--gold);
+  background:linear-gradient(180deg,var(--curtain),var(--curtain-dim));
+  box-shadow:0 22px 55px rgba(0,0,0,.6),inset 0 0 50px rgba(0,0,0,.35)
+}
+.wlbl{font-family:var(--dis);font-size:1.05rem;color:var(--gold)}
+.wname{font-family:var(--dis);font-size:2.4rem;color:var(--gold-hi);line-height:1.3;text-shadow:0 3px 14px rgba(0,0,0,.5)}
+.wscore{font-size:.95rem;font-weight:700;color:rgba(243,231,206,.75)}
+.my-rank-card{
+  width:100%;border-radius:.55rem;padding:1.3rem 1.2rem;text-align:center;
+  border:3px solid var(--gold);box-shadow:0 22px 55px rgba(0,0,0,.6)
+}
+.rank-lbl{font-family:var(--dis);font-size:1rem;color:rgba(0,0,0,.55)}
+.rank-num{font-family:var(--dis);font-size:2.2rem;color:#241000;line-height:1.3}
+.rank-score{font-size:.95rem;font-weight:700;color:rgba(0,0,0,.6)}
+/* رتبهٔ خارج از سکو — روی زمینهٔ مخملی، پس متن کرم */
+.my-rank-card.rank-plain{border-color:var(--gold-dim)}
+.my-rank-card.rank-plain .rank-lbl{color:var(--gold-dim)}
+.my-rank-card.rank-plain .rank-num{color:var(--cream)}
+.my-rank-card.rank-plain .rank-score{color:var(--mauve)}
+
+/* ── کی به کی رأی داد ────────────────────────────── */
 .breakdown-row{
-  display:flex;align-items:center;gap:.5rem;padding:.3rem 0;
-  border-bottom:1px solid rgba(255,255,255,.04)
+  display:flex;align-items:center;gap:.45rem;flex-wrap:wrap;
+  padding:.4rem .2rem;border-bottom:1px solid var(--rule-soft);font-size:.9rem
 }
 .breakdown-row:last-child{border-bottom:none}
-.br-voter{font-size:.82rem;color:#7878a8;flex:1;text-align:right}
-.br-arrow{font-size:.75rem;color:#3a3a5a;flex-shrink:0}
-.br-target{font-size:.88rem;font-weight:700;color:#f1f5f9}
-.shame-row{display:flex;align-items:center;gap:.55rem;padding:.3rem .3rem;border-radius:.4rem}
-.shame-row.top{background:rgba(239,68,68,.08)}
-.shame-fire{font-size:.9rem}
-.shame-name{flex:1;font-weight:700;color:#f1f5f9;text-align:right}
-.shame-count{font-size:.85rem;font-weight:900;color:#f87171}
-.loser-card{border-radius:1.5rem;padding:1.7rem;text-align:center;width:100%;background:linear-gradient(135deg,#7f1d1d,#991b1b)}
-.loser-lbl{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:rgba(255,255,255,.55)}
-.loser-name{font-size:2rem;font-weight:900;color:#fff;margin-top:.25rem}
-.loser-score{font-size:.95rem;color:rgba(255,255,255,.55);margin-top:.15rem}
+.br-voter{font-weight:700;color:var(--cream)}
+.br-arrow{color:var(--mauve-dim);font-size:.78rem}
+.br-target{font-weight:700;color:var(--acc)}
 
-/* ─── خط کیه؟ ───────────────────────────── */
-.wl-scenario-card{border-radius:1.2rem;padding:1rem 1.1rem;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.04)}
-.wl-scenario-label{font-size:.58rem;font-weight:700;text-transform:uppercase;letter-spacing:.12em;margin-bottom:.35rem}
-.wl-scenario-text{font-size:1rem;font-weight:700;color:#f1f5f9;line-height:1.6}
-textarea.wl-textarea{
-  width:100%;padding:.85rem 1rem;
-  border:1.5px solid rgba(255,255,255,.08);border-radius:.9rem;
-  background:rgba(255,255,255,.04);color:#f1f5f9;font-size:.95rem;font-family:inherit;
-  resize:none;transition:border-color .2s,background .2s;min-height:5.5rem;line-height:1.55
+/* ── امتیاز شرم ──────────────────────────────────── */
+.shame-row{
+  display:flex;align-items:center;gap:.5rem;flex-direction:row-reverse;
+  padding:.45rem .5rem;border-radius:.35rem;border-bottom:1px solid var(--rule-soft)
 }
-textarea.wl-textarea::placeholder{color:#58587a}
-textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);background:rgba(255,255,255,.06)}
+.shame-row:last-child{border-bottom:none}
+.shame-row.top{background:rgba(107,15,13,.5);box-shadow:inset 0 0 0 1px var(--rule)}
+.shame-fire{font-size:.9rem;letter-spacing:-.1em}
+.shame-name{flex:1;font-weight:700;color:var(--cream);font-size:.95rem}
+.shame-count{font-family:var(--dis);font-size:1rem;color:var(--gold)}
+
+/* ── خط کیه؟ ─────────────────────────────────────── */
+.wl-scenario-card{
+  border:1px solid var(--rule);border-radius:.5rem;padding:.85rem 1rem;
+  background:linear-gradient(180deg,rgba(107,15,13,.28),rgba(0,0,0,.3))
+}
+.wl-scenario-label{font-family:var(--dis);font-size:.95rem;line-height:1.5}
+.wl-scenario-text{font-size:1.02rem;color:var(--cream);line-height:1.75;margin-top:.15rem}
+.wl-textarea{resize:none;line-height:1.8}
+#wl-vote-list,#wl-tb-list,#wl-reveal-answers{display:flex;flex-direction:column;gap:.5rem}
 .wl-answer-card{
-  padding:.8rem .9rem;border-radius:1rem;
-  border:1.5px solid rgba(255,255,255,.07);background:rgba(255,255,255,.04);
-  margin-bottom:.5rem;cursor:pointer;
-  transition:border-color .18s,background .18s,transform .1s,box-shadow .2s;
-  display:flex;gap:.7rem;align-items:flex-start
+  display:flex;gap:.6rem;align-items:flex-start;cursor:pointer;
+  border:1px solid var(--rule);border-radius:.45rem;padding:.7rem .8rem;
+  background:linear-gradient(180deg,var(--stage),var(--velvet-2));
+  transition:border-color .15s,transform .1s,opacity .2s
 }
-.wl-answer-card:hover{border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.07)}
-.wl-answer-card:active{transform:scale(.97)}
-.wl-answer-card.chosen{border-color:#818cf8;background:rgba(129,140,248,.12);box-shadow:0 0 14px rgba(129,140,248,.2)}
-.wl-answer-card.mine{border-color:rgba(255,255,255,.04);opacity:.35;pointer-events:none}
-.wl-answer-card.winner-highlight{border-color:#facc15;background:rgba(250,204,21,.07);box-shadow:0 0 20px rgba(250,204,21,.18)}
-.wl-answer-card.dimmed{opacity:.25;pointer-events:none}
+.wl-answer-card:active{transform:scale(.985)}
 .wl-ans-label{
-  width:1.7rem;height:1.7rem;border-radius:.45rem;
-  background:rgba(255,255,255,.08);color:#9090b0;
-  font-size:.72rem;font-weight:900;letter-spacing:.03em;
-  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:.1rem
+  width:1.9rem;height:1.9rem;flex:none;border-radius:.3rem;display:grid;place-items:center;
+  font-family:var(--dis);font-size:1rem;
+  background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)
 }
-.wl-answer-card.chosen .wl-ans-label{background:#818cf8;color:#fff}
-.wl-answer-card.winner-highlight .wl-ans-label{background:#facc15;color:#0c0c0c}
 .wl-ans-body{flex:1;min-width:0}
-.wl-ans-text{font-size:.93rem;color:#e0e0f0;line-height:1.55;font-weight:600;word-break:break-word}
-.wl-ans-meta{display:flex;align-items:center;justify-content:space-between;margin-top:.3rem}
-.wl-ans-author{font-size:.68rem;color:#7878a8}
-.wl-ans-votes{font-size:.8rem;font-weight:900;color:#facc15}
-@keyframes wlCardIn{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
-.wl-ranking-row{display:flex;align-items:center;gap:.55rem;padding:.35rem .4rem;border-radius:.45rem;transition:background .3s}
-.wl-ranking-row.hl{background:rgba(250,204,21,.07)}
-.wl-rank-num{font-weight:900;color:#58587a;font-size:.75rem;min-width:1rem;text-align:left;direction:ltr}
-.wl-rank-name{font-weight:700;color:#f1f5f9;flex:1;text-align:right}
-.wl-rank-pts{font-weight:900;color:#facc15;font-size:.85rem;white-space:nowrap}
+.wl-ans-text{font-size:1rem;color:var(--cream);line-height:1.7;word-wrap:break-word}
+.wl-ans-author{font-size:.78rem;color:var(--mauve-dim);margin-top:.15rem}
+.wl-ans-meta{display:flex;justify-content:space-between;align-items:baseline;margin-top:.35rem;gap:.5rem}
+.wl-ans-votes{font-family:var(--dis);font-size:.95rem;color:var(--gold)}
+.wl-answer-card.mine{border-style:dashed;opacity:.75;cursor:default}
+.wl-answer-card.dimmed{opacity:.2}
+.wl-answer-card.chosen{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.wl-answer-card.winner-highlight{
+  border-color:var(--gold);background:linear-gradient(180deg,rgba(233,196,106,.16),rgba(0,0,0,.3));
+  box-shadow:0 0 0 1px var(--gold),0 8px 24px rgba(233,196,106,.18)
+}
+@keyframes wlCardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.wl-ranking-row{
+  display:flex;align-items:center;gap:.6rem;flex-direction:row-reverse;
+  padding:.5rem .55rem;border-radius:.35rem;border-bottom:1px solid var(--rule-soft)
+}
+.wl-ranking-row:last-child{border-bottom:none}
+.wl-ranking-row.hl{background:color-mix(in srgb,var(--gold) 12%,transparent);box-shadow:inset 0 0 0 1px var(--rule)}
+.wl-rank-num{font-family:var(--dis);font-size:1.1rem;color:var(--gold-dim);min-width:1.4rem;text-align:center}
+.wl-rank-name{flex:1;font-weight:700;color:var(--cream);font-size:.96rem}
+.wl-rank-pts{font-family:var(--dis);font-size:1.1rem;color:var(--gold);white-space:nowrap}
+
+
+/* ══════════════════════════════════════════════════
+   دکتر فندرسکی — نورافکن، ساعت شمارش معکوس، نمره‌دهی
+   ══════════════════════════════════════════════════ */
+
+/* ── نورافکنِ دنبال‌کننده ── */
+.spot{
+  position:relative;overflow:hidden;
+  border:1px solid var(--rule);border-radius:.5rem;
+  background:linear-gradient(180deg,rgba(0,0,0,.45),rgba(0,0,0,.25));
+  padding:1.4rem 1rem 1.2rem;text-align:center
+}
+.spot::before{                       /* مخروط نور از بالای صحنه */
+  content:"";position:absolute;top:-48%;left:50%;width:130%;height:190%;
+  translate:-50% 0;transform-origin:50% 0;
+  background:radial-gradient(42% 56% at 50% 0,color-mix(in srgb,var(--acc) 62%,transparent) 0%,color-mix(in srgb,var(--acc) 20%,transparent) 38%,transparent 70%);
+  pointer-events:none
+}
+.spot::after{                        /* حوضچهٔ نور روی زمین */
+  content:"";position:absolute;bottom:6%;left:50%;width:56%;height:16%;
+  translate:-50% 0;border-radius:50%;
+  background:radial-gradient(50% 50% at 50% 50%,color-mix(in srgb,var(--acc) 26%,transparent),transparent 72%);
+  pointer-events:none
+}
+.spot>*{position:relative;z-index:1}
+@keyframes spotSwing{
+  0%  {rotate:-24deg;opacity:0}
+  55% {rotate:5deg;  opacity:1}
+  100%{rotate:0deg;  opacity:1}
+}
+.spot.swing::before{animation:spotSwing .75s cubic-bezier(.2,.9,.25,1) both}
+.spot-name{font-family:var(--dis);font-size:1.9rem;color:var(--cream);line-height:1.4;margin-top:.5rem}
+.spot-role{font-size:.86rem;color:var(--mauve)}
+
+/* ── پلاک تخصص ── */
+.plaque{
+  position:relative;border:2px solid var(--gold);border-radius:.5rem;
+  background:linear-gradient(180deg,var(--curtain),var(--curtain-dim));
+  padding:1rem 1.1rem;text-align:center;
+  box-shadow:0 14px 34px rgba(0,0,0,.55),inset 0 0 40px rgba(0,0,0,.3)
+}
+.plaque-lbl{font-family:var(--dis);font-size:.95rem;color:var(--gold)}
+.plaque-text{font-family:var(--dis);font-size:1.7rem;color:var(--gold-hi);line-height:1.55;text-wrap:balance;text-shadow:0 3px 12px rgba(0,0,0,.5)}
+.plaque-chip{
+  display:block;border:1px solid var(--rule);border-radius:.4rem;
+  background:rgba(0,0,0,.3);padding:.4rem .7rem;text-align:center;
+  font-family:var(--dis);font-size:1.05rem;color:var(--gold);line-height:1.5
+}
+
+/* ── ساعت شمارش معکوس ── */
+.clock{
+  --p:100;
+  width:13rem;height:13rem;border-radius:50%;margin:.2rem auto;
+  display:grid;place-items:center;position:relative;
+  background:
+    conic-gradient(var(--acc) calc(var(--p)*1%),rgba(0,0,0,.5) 0),
+    radial-gradient(circle at 50% 50%,var(--velvet-2) 61%,transparent 62%);
+  box-shadow:0 0 0 1px var(--rule),0 16px 40px rgba(0,0,0,.6)
+}
+.clock::before{                      /* حلقهٔ داخلی */
+  content:"";position:absolute;inset:12px;border-radius:50%;
+  background:radial-gradient(circle at 50% 30%,var(--stage),var(--velvet));
+  box-shadow:inset 0 2px 14px rgba(0,0,0,.6)
+}
+.clock-num{
+  position:relative;z-index:1;font-family:var(--dis);font-size:3.4rem;
+  color:var(--cream);line-height:1;font-variant-numeric:tabular-nums
+}
+.clock-sub{position:relative;z-index:1;font-size:.78rem;color:var(--mauve);margin-top:.15rem}
+.clock.urgent{--acc:var(--bad)}
+.clock.urgent .clock-num{color:#FF8A9B}
+@keyframes clockPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+.clock.urgent{animation:clockPulse 1s ease-in-out infinite}
+
+/* ── نوار مهلت نوبت ── */
+.turnbar{height:6px;border-radius:3px;background:rgba(0,0,0,.5);overflow:hidden;box-shadow:inset 0 1px 3px rgba(0,0,0,.6)}
+.turnbar-fill{height:100%;background:linear-gradient(90deg,var(--acc),var(--gold));transition:width .25s linear}
+.turnbar-fill.low{background:linear-gradient(90deg,var(--bad),#FF8A9B)}
+
+/* ── صفحه‌کلید نمره ۱ تا ۱۰ ── */
+.rate-pad{display:grid;grid-template-columns:repeat(5,1fr);gap:.5rem}
+.rbtn-num{
+  min-height:3.2rem;border-radius:.45rem;cursor:pointer;
+  border:1px solid var(--rule);background:linear-gradient(180deg,var(--stage),var(--velvet-2));
+  color:var(--cream);font-family:var(--dis);font-size:1.5rem;line-height:1;
+  transition:transform .08s,border-color .15s,background .15s
+}
+.rbtn-num:hover{border-color:var(--gold)}
+.rbtn-num:active{transform:scale(.93)}
+.rbtn-num.picked{
+  background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--acc) 60%,#000));
+  color:var(--acc-ink);border-color:var(--gold)
+}
+.rate-scale{display:flex;justify-content:space-between;font-size:.74rem;color:var(--mauve-dim);padding:0 .2rem}
+
+/* ── مدال نمرهٔ نهایی دور ── */
+.score-medal{
+  width:11rem;height:11rem;border-radius:50%;margin:0 auto;
+  display:grid;place-items:center;align-content:center;
+  border:3px solid var(--gold);
+  background:linear-gradient(180deg,#F8D06E,#E9C46A 55%,#A8822F);
+  box-shadow:0 0 0 1px rgba(0,0,0,.5),0 20px 50px rgba(0,0,0,.6)
+}
+.score-medal .sm-num{font-family:var(--dis);font-size:3.6rem;color:#241000;line-height:1}
+.score-medal .sm-of{font-size:.82rem;font-weight:700;color:rgba(0,0,0,.55)}
+
+/* ── ردیف نمره‌های داده‌شده ── */
+.rate-row{
+  display:flex;align-items:center;gap:.6rem;
+  padding:.45rem .2rem;border-bottom:1px solid var(--rule-soft)
+}
+.rate-row:last-child{border-bottom:none}
+.rate-row .rr-name{flex:1;font-weight:700;color:var(--cream);font-size:.95rem}
+.rate-row .rr-num{font-family:var(--dis);font-size:1.3rem;color:var(--acc)}
+.rate-row .rr-skip{font-size:.8rem;color:var(--mauve-dim)}
+
+/* ── پیپ‌های پیشرفت رأی ── */
+.vote-pips{display:flex;gap:.3rem;justify-content:center}
+.vpip{width:.55rem;height:.55rem;border-radius:50%;background:rgba(255,255,255,.14)}
+.vpip.on{background:var(--acc);box-shadow:0 0 8px color-mix(in srgb,var(--acc) 70%,transparent)}
+.vpip.now{background:var(--gold);animation:bulbGlow 1.2s ease-in-out infinite}
+
+/* ── توست ────────────────────────────────────────── */
+#toast{
+  position:fixed;bottom:1.4rem;left:50%;transform:translate(-50%,calc(100% + 2.2rem));opacity:0;
+  background:linear-gradient(180deg,var(--stage),var(--velvet-2));
+  border:1px solid var(--gold-dim);color:var(--gold-hi);
+  font-family:var(--dis);font-size:1.05rem;line-height:1.6;
+  padding:.5rem 1.2rem;border-radius:.4rem;z-index:100;
+  box-shadow:0 12px 34px rgba(0,0,0,.6);
+  transition:transform .3s cubic-bezier(.2,.9,.3,1.2),opacity .25s;max-width:88vw;text-align:center
+}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#toast{display:flex;align-items:center;gap:.5rem;justify-content:center}
+#toast .pav{flex:none}
+
+/* ── کانفتی ──────────────────────────────────────── */
+#confetti-wrap{position:fixed;inset:0;pointer-events:none;z-index:90;overflow:hidden}
+.cp{position:absolute;top:-12vh;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(115vh) rotate(var(--spin));opacity:.15}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms !important;animation-iteration-count:1 !important;transition-duration:.01ms !important}
+}
 </style>
 </head>
-<body>
+<body data-mode="faztoumim">
 
-<!-- ── game bar ──────────────────────────────────── -->
+<div id="reconnect-bar" class="hidden">
+  <span class="rc-dot"></span> اتصال قطع شد — داریم دوباره وصل می‌شیم…
+</div>
+<div class="bulbs lit" style="max-width:var(--col)"></div>
+
+<!-- ── نوار بالای بازی ────────────────────────────── -->
 <div id="game-bar" class="hidden">
   <div class="bar-row">
-    <span class="bar-round" id="bar-round-text">دور ۱ از ۱</span>
+    <span class="bar-round" id="bar-round-text">دور ۱</span>
     <div class="bar-dots" id="bar-dots"></div>
-    <button class="bar-exit" id="btn-exit">خروج ✕</button>
+    <button class="bar-exit" id="btn-exit">خروج</button>
   </div>
   <div class="progress-track"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
 </div>
 
 <div class="wrap">
 
-<!-- ── خانه ─────────────────────────────────────── -->
+<!-- ── خانه: اول کد ──────────────────────────────── -->
 <section id="screen-home" class="screen active">
   <div id="orb-a" class="home-orb"></div>
   <div id="orb-b" class="home-orb"></div>
   <div id="orb-c" class="home-orb"></div>
-  <div class="logo-block" style="animation:homeIn .6s ease both">
-    <!-- Split-face comedy/tragedy logo -->
-    <svg width="76" height="76" viewBox="0 0 76 76" xmlns="http://www.w3.org/2000/svg" style="animation:logoFloat 5s ease-in-out infinite">
-      <defs>
-        <linearGradient id="starGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stop-color="#818cf8"/>
-          <stop offset="100%" stop-color="#f472b6"/>
-        </linearGradient>
-        <filter id="glow">
-          <feGaussianBlur stdDeviation="2.5" result="blur"/>
-          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
-        </filter>
-      </defs>
-      <!-- App bg -->
-      <rect width="76" height="76" rx="20" fill="#111"/>
-      <!-- Subtle purple glow behind face -->
-      <circle cx="38" cy="39" r="28" fill="rgba(129,140,248,.06)"/>
-      <!-- Face -->
-      <circle cx="38" cy="39" r="25" fill="#f0eeeb"/>
-      <path d="M23 35 Q28 30 33 35" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <ellipse cx="21" cy="41" rx="4" ry="2.2" fill="#f87171" opacity=".4"/>
-      <path d="M19 47 Q28 56 38 50" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <path d="M42 27 Q47 24 52 27" stroke="#1a1a1a" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-      <circle cx="47" cy="34" r="5" fill="none" stroke="#1a1a1a" stroke-width="2.8"/>
-      <circle cx="47" cy="34" r="2.2" fill="#1a1a1a"/>
-      <path d="M38 50 Q47 57 56 47" stroke="#1a1a1a" stroke-width="3" fill="none" stroke-linecap="round"/>
-      <g filter="url(#glow)" transform="translate(54,12)">
-        <path d="M5 0 L6.2 3.8 L10 5 L6.2 6.2 L5 10 L3.8 6.2 L0 5 L3.8 3.8 Z" fill="url(#starGrad)"/>
-      </g>
-      <circle cx="16" cy="18" r="1.8" fill="#818cf8" opacity=".7"/>
-      <circle cx="13" cy="25" r="1.1" fill="#f472b6" opacity=".5"/>
-    </svg>
-    <h1 class="grad">فندرسکی</h1>
-    <p class="sub"> بذار حدس بزنن </p>
+
+  <div class="logo-block">
+    <img class="logo-img" src="/static/img/logo.webp" width="760" height="529" alt="فندرسکی"/>
+    <p class="tagline"><span class="star">★</span> الان میدونید دورهم چیکار کنید <span class="star">★</span></p>
   </div>
-  <div style="display:flex;flex-direction:column;gap:.6rem;margin-top:.3rem">
-    <input id="home-name" type="text" placeholder="اسمت چیه؟" maxlength="20" autocomplete="off" style="animation:homeIn .5s .15s ease both"/>
-    <button class="btn pulse-btn" id="btn-create" style="animation:homeIn .5s .25s ease both">ساخت اتاق جدید</button>
-    <div class="divider" style="margin:.1rem 0;animation:homeIn .5s .35s ease both">یا وارد اتاق شو</div>
-    <div class="row" style="animation:homeIn .5s .42s ease both">
-      <input id="join-code" class="code-input" type="text" placeholder="XXXX" maxlength="4" autocomplete="off"/>
-      <button class="btn btn-sm" id="btn-join">ورود</button>
-    </div>
-    <p id="home-error" class="hint" style="color:#ef4444;display:none"></p>
+
+  <div class="ticket" style="margin-top:.7rem">
+    <p class="ticket-lbl">کد اتاق رو بزن</p>
+    <input id="join-code" class="code-input" type="text" inputmode="latin" placeholder="XXXX" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false"/>
   </div>
+
+  <button class="btn pulse-btn" id="btn-join">برو تو</button>
+  <p id="home-error" class="hint" style="color:var(--bad);display:none"></p>
+
+  <div class="divider">یا</div>
+  <button class="btn-ghost" id="btn-create">یه اتاق جدید بساز</button>
 </section>
 
-<!-- ── لابی ─────────────────────────────────────── -->
+<!-- ── خانه: اسمت چیه؟ ───────────────────────────── -->
+<section id="screen-name" class="screen">
+  <div class="logo-block">
+    <span class="mascot-ring"><img class="mascot mascot-lg" src="/static/img/mascot.webp" width="420" height="420" alt=""/></span>
+    <div class="marquee" style="width:100%;margin-top:.4rem">
+      <div class="bulbs lit t"></div>
+      <p id="name-context" class="tc" style="font-family:var(--dis);font-size:1.4rem;color:var(--gold);line-height:1.5">داری وارد اتاق می‌شی</p>
+      <p id="name-code" class="tc" style="font-family:var(--dis);font-size:2.4rem;color:var(--gold-hi);direction:ltr;letter-spacing:.28em;text-indent:.28em;line-height:1.4"></p>
+      <div class="bulbs lit b"></div>
+    </div>
+  </div>
+  <p class="lbl tc" style="margin-top:.5rem">اسمت چیه؟</p>
+  <input id="home-name" type="text" placeholder="مثلاً: امیر" maxlength="20" autocomplete="off"/>
+  <button class="btn pulse-btn" id="btn-name-go">بریم! 🎭</button>
+  <p id="name-error" class="hint" style="color:var(--bad);display:none"></p>
+  <button class="btn-link" id="btn-name-back">برگرد</button>
+</section>
+
+<!-- ── لابی ──────────────────────────────────────── -->
 <section id="screen-lobby" class="screen">
   <div class="tc">
-    <p class="lbl" style="margin-bottom:.3rem">کد اتاق · بزن کپی شه</p>
+    <p class="lbl" style="margin-bottom:.25rem">کد اتاق · بزن کپی شه</p>
     <button id="btn-copy-code" class="room-code-btn">XXXX</button>
   </div>
+  <button class="btn-share" id="btn-share"><img class="mascot mascot-sm" src="/static/img/mascot.webp" width="420" height="420" alt=""/> دعوت رفیقا</button>
+
+  <div id="lobby-scoreboard" class="card hidden">
+    <div id="lobby-scores"></div>
+  </div>
+
   <div class="card">
     <p class="card-title">بازیکنا</p>
     <div id="lobby-players"></div>
   </div>
-  <!-- game mode picker (host only, shown by JS) -->
+
+  <!-- انتخاب بازی (فقط میزبان) -->
   <div id="mode-picker" class="hidden">
     <p class="lbl" style="margin-bottom:.4rem">بازی رو انتخاب کن</p>
     <div class="mode-row">
@@ -495,10 +925,14 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
         <div class="mc-name">خط کیه؟</div>
         <div class="mc-sub">بامزه‌ترین جواب</div>
       </div>
+      <div class="modecard" id="mode-dr" onclick="selectMode('dr')">
+        <span class="mc-emoji">🩺</span>
+        <div class="mc-name">دکتر فندرسکی</div>
+        <div class="mc-sub">فیلم بازی کن</div>
+      </div>
     </div>
   </div>
 
-  <!-- faztoumim options -->
   <div id="rounds-picker" class="rounds-row hidden">
     <span class="rounds-lbl">دور برای هر نفر</span>
     <div class="rounds-ctrl">
@@ -508,7 +942,6 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
     </div>
   </div>
 
-  <!-- wl options -->
   <div id="wl-rounds-picker" class="rounds-row hidden">
     <span class="rounds-lbl">تعداد دورها</span>
     <div class="rounds-ctrl">
@@ -518,7 +951,15 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
     </div>
   </div>
 
-  <!-- who options -->
+  <div id="dr-rounds-picker" class="rounds-row hidden">
+    <span class="rounds-lbl">وقت هر نفر (دقیقه)</span>
+    <div class="rounds-ctrl">
+      <button class="rbtn" id="btn-dr-mins-minus">−</button>
+      <span id="dr-mins-val">۳</span>
+      <button class="rbtn" id="btn-dr-mins-plus">+</button>
+    </div>
+  </div>
+
   <div id="who-rounds-picker" class="rounds-row hidden">
     <span class="rounds-lbl">تعداد سوال‌ها</span>
     <div class="rounds-ctrl">
@@ -547,13 +988,13 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
     <div id="acting-name" class="mname">???</div>
   </div>
   <p class="hint">جمله رو بگو — همه دارن نگاه می‌کنن!</p>
-  <button class="btn pulse-btn" id="btn-actor-done" style="font-size:1.1rem">✓ تموم کردم!</button>
+  <button class="btn pulse-btn" id="btn-actor-done">✓ تموم کردم!</button>
 </section>
 
 <!-- ── تماشا ─────────────────────────────────────── -->
 <section id="screen-watching" class="screen">
   <div id="watching-spotlight" class="spotlight">
-    <div id="watching-av" class="sp-av">?</div>
+    <span id="watching-av"></span>
     <div>
       <div id="watching-name" class="sp-name">...</div>
       <div class="sp-sub">داره بازی می‌کنه 🎭</div>
@@ -561,11 +1002,11 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
   </div>
   <div class="card tc">
     <p class="lbl">جمله</p>
-    <p id="watching-sentence" class="sentence" style="font-size:1.15rem">«...»</p>
+    <p id="watching-sentence" class="sentence" style="font-size:1.25rem">«...»</p>
   </div>
   <div class="card tc">
     <p class="lbl">کی حدسش رو زده؟</p>
-    <div class="voter-dots" id="watching-dots"></div>
+    <div class="voter-dots" id="watching-dots" style="margin-top:.4rem"></div>
   </div>
   <p class="hint">خوب گوش بده — بعد مود رو حدس می‌زنی!</p>
 </section>
@@ -579,7 +1020,7 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
   <div id="guessing-grid" class="mood-grid"></div>
   <div id="guessing-voted-area" class="card tc hidden">
     <p class="lbl">رأی‌ها</p>
-    <div class="voter-dots" id="guessing-dots"></div>
+    <div class="voter-dots" id="guessing-dots" style="margin-top:.4rem"></div>
     <p id="guessing-voted-text" class="hint" style="margin-top:.45rem"></p>
   </div>
 </section>
@@ -587,7 +1028,7 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
 <!-- ── بازیکن فعال منتظره ─────────────────────────── -->
 <section id="screen-actor-waiting" class="screen" style="align-items:center">
   <div class="big-center">
-    <span class="big-emoji bounce">⏳</span>
+    <span class="mascot-ring bounce"><img class="mascot mascot-md" src="/static/img/mascot.webp" width="420" height="420" alt=""/></span>
     <p class="big-name">دارن حدس می‌زنن...</p>
   </div>
   <div class="wait-prog" style="width:100%">
@@ -609,8 +1050,8 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
     <div id="reveal-name" class="mname">???</div>
   </div>
   <div class="card tc" style="width:100%">
-    <p id="reveal-count" style="font-size:1.85rem;font-weight:900;color:#f1f5f9"></p>
-    <p id="reveal-pts" style="color:#7878a8;margin-top:.15rem;font-size:.85rem"></p>
+    <p id="reveal-count" style="font-family:var(--dis);font-size:1.9rem;color:var(--gold);line-height:1.4"></p>
+    <p id="reveal-pts" style="color:var(--mauve);margin-top:.1rem;font-size:.88rem"></p>
   </div>
   <div class="card" style="width:100%">
     <p class="card-title">امتیازها</p>
@@ -622,9 +1063,7 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
 
 <!-- ── پایان بازی ────────────────────────────────── -->
 <section id="screen-ended" class="screen" style="align-items:center">
-  <!-- personal rank — big, at top -->
   <div id="my-rank-card" class="my-rank-card pop"></div>
-
   <div id="winner-card" class="winner-card pop" style="width:100%">
     <p class="wlbl">برنده</p>
     <p id="winner-name" class="wname">—</p>
@@ -648,10 +1087,9 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
 </section>
 
 <!-- ══════════════════════════════════════════ -->
-<!-- ── کدوم‌تون بیشتر احتمال داره؟ screens ── -->
+<!-- ── کدوم‌تون بیشتر احتمال داره؟ ─────────── -->
 <!-- ══════════════════════════════════════════ -->
 
-<!-- ── آماده‌سازی سوال (میزبان) ───────────── -->
 <section id="screen-who-preparing" class="screen" style="align-items:center">
   <div id="who-prep-host" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:.8rem">
     <div class="tc">
@@ -666,14 +1104,13 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
     </div>
     <button class="btn pulse-btn" id="btn-who-launch">نمایش سوال به همه 👁</button>
   </div>
-  <div id="who-prep-others" class="hidden" style="text-align:center;padding-top:2rem;display:flex;flex-direction:column;gap:1rem;align-items:center;width:100%">
-    <span style="font-size:5rem">🎯</span>
-    <p style="font-size:1.5rem;font-weight:900;color:#f1f5f9">میزبان داره سوال رو آماده می‌کنه...</p>
+  <div id="who-prep-others" class="hidden" style="text-align:center;padding-top:1.5rem;display:flex;flex-direction:column;gap:.8rem;align-items:center;width:100%">
+    <span class="mascot-ring bounce"><img class="mascot mascot-md" src="/static/img/mascot.webp" width="420" height="420" alt=""/></span>
+    <p class="big-name">میزبان داره سوال رو آماده می‌کنه...</p>
     <p class="hint">منتظر بمون!</p>
   </div>
 </section>
 
-<!-- ── رأی‌گیری ───────────────────────────── -->
 <section id="screen-who-voting" class="screen">
   <div class="question-box">
     <p class="lbl">کدوم‌تون بیشتر احتمال داره که...</p>
@@ -687,10 +1124,9 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
   </div>
 </section>
 
-<!-- ── تساوی (sudden death) ───────────────── -->
 <section id="screen-who-tiebreak" class="screen">
-  <div class="question-box" style="border-color:rgba(251,146,60,.3)">
-    <p class="lbl" style="color:#fb923c">⚡ تساوی! دوباره رأی بده</p>
+  <div class="question-box" style="border-color:var(--gold-dim)">
+    <p class="lbl" style="color:var(--gold)">⚡ تساوی! دوباره رأی بده</p>
     <p id="who-tb-question" class="question-text">...</p>
   </div>
   <p class="hint">فقط بین اینا انتخاب کن:</p>
@@ -702,11 +1138,10 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
   </div>
 </section>
 
-<!-- ── نتیجه دور ──────────────────────────── -->
 <section id="screen-who-reveal" class="screen" style="align-items:center">
   <p class="lbl tc">بیشتر احتمال داره:</p>
   <div id="who-winner-card" class="who-winner-card pop">
-    <div style="font-size:3.5rem">🫵</div>
+    <div style="font-size:3.2rem;line-height:1.2">🫵</div>
     <div id="who-winner-name" class="who-winner-name">—</div>
     <div id="who-winner-votes" class="who-winner-votes"></div>
   </div>
@@ -722,11 +1157,10 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
   <p class="hint hidden" id="who-next-wait">منتظر میزبان...</p>
 </section>
 
-<!-- ── پایان بازی کدوم‌تون ─────────────────── -->
 <section id="screen-who-ended" class="screen" style="align-items:center">
   <div class="tc">
-    <span style="font-size:3.5rem">🔥</span>
-    <h1 style="font-size:1.9rem;margin-top:.3rem" class="grad">بازی تموم شد!</h1>
+    <span style="font-size:3.2rem;line-height:1.2">🔥</span>
+    <h1 class="grad" style="font-size:2.1rem">بازی تموم شد!</h1>
   </div>
   <div id="who-loser-card" class="loser-card pop">
     <p class="loser-lbl">بدبخت‌ترین نفر 💀</p>
@@ -751,20 +1185,17 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
 </section>
 
 <!-- ══════════════════════════════════════════ -->
-<!-- ── خط کیه؟ screens ────────────────────── -->
+<!-- ── خط کیه؟ ─────────────────────────────── -->
 <!-- ══════════════════════════════════════════ -->
 
-<!-- ── نوشتن جواب ─────────────────────────── -->
 <section id="screen-wl-writing" class="screen">
-  <div class="tc">
-    <p class="lbl" style="margin-bottom:.2rem">موقعیت رو بخون، بامزه‌ترین جوابتو بنویس 🎤</p>
-  </div>
-  <div class="wl-scenario-card" style="border-color:rgba(129,140,248,.35)">
-    <p class="wl-scenario-label" style="color:#818cf8">🎬 موقعیت یک</p>
+  <p class="lbl tc">موقعیت رو بخون، بامزه‌ترین جوابتو بنویس 🎤</p>
+  <div class="wl-scenario-card">
+    <p class="wl-scenario-label" style="color:var(--gold)">🎬 موقعیت یک</p>
     <p id="wl-scenario-a" class="wl-scenario-text">...</p>
   </div>
-  <div class="wl-scenario-card" style="border-color:rgba(244,114,182,.35)">
-    <p class="wl-scenario-label" style="color:#f472b6">🎭 موقعیت دو</p>
+  <div class="wl-scenario-card">
+    <p class="wl-scenario-label" style="color:var(--acc)">🎭 موقعیت دو</p>
     <p id="wl-scenario-b" class="wl-scenario-text">...</p>
   </div>
   <div id="wl-input-area">
@@ -778,20 +1209,19 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
     <p id="wl-write-count" class="hint" style="margin-top:.4rem"></p>
   </div>
   <div id="wl-host-skip" class="hidden">
-    <button class="btn-ghost" id="btn-wl-skip-to-vote" style="font-size:.88rem">رفتیم به رأی‌گیری ⏭</button>
+    <button class="btn-ghost" id="btn-wl-skip-to-vote">رفتیم به رأی‌گیری ⏭</button>
   </div>
 </section>
 
-<!-- ── رأی‌گیری ───────────────────────────── -->
 <section id="screen-wl-voting" class="screen">
-  <div class="card" style="padding:.75rem .9rem">
-    <p class="lbl" style="margin-bottom:.3rem;color:#818cf8">🎬 موقعیت یک</p>
-    <p id="wl-vote-scenario-a" style="font-size:.88rem;color:#c0c0e0;line-height:1.5">...</p>
-    <p class="lbl" style="margin-bottom:.3rem;color:#f472b6;margin-top:.6rem">🎭 موقعیت دو</p>
-    <p id="wl-vote-scenario-b" style="font-size:.88rem;color:#c0c0e0;line-height:1.5">...</p>
+  <div class="card">
+    <p class="lbl" style="margin-bottom:.2rem;color:var(--gold)">🎬 موقعیت یک</p>
+    <p id="wl-vote-scenario-a" style="font-size:.92rem;color:var(--mauve);line-height:1.7">...</p>
+    <p class="lbl" style="margin:.5rem 0 .2rem;color:var(--acc)">🎭 موقعیت دو</p>
+    <p id="wl-vote-scenario-b" style="font-size:.92rem;color:var(--mauve);line-height:1.7">...</p>
   </div>
-  <p class="lbl" style="margin:.1rem 0 .05rem">به بامزه‌ترین جواب رأی بده 🗳</p>
-  <p class="hint" style="margin-bottom:.1rem">نمیتونی به خودت رأی بدی</p>
+  <p class="lbl tc">به بامزه‌ترین جواب رأی بده 🗳</p>
+  <p class="hint" style="margin-top:-.5rem">نمی‌تونی به خودت رأی بدی</p>
   <div id="wl-vote-list"></div>
   <div id="wl-voted-area" class="card tc hidden">
     <p class="lbl" style="margin-bottom:.5rem">رأی دادی! منتظر بقیه...</p>
@@ -800,11 +1230,10 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
   </div>
 </section>
 
-<!-- ── تساوی ─────────────────────────────── -->
 <section id="screen-wl-tiebreak" class="screen">
-  <div class="question-box" style="border-color:rgba(251,146,60,.35);background:rgba(251,146,60,.05)">
-    <p class="lbl" style="color:#fb923c">⚡ تساوی! دوباره رأی بده</p>
-    <p style="font-size:.88rem;color:#c0c0e0;margin-top:.35rem;line-height:1.5">آرای مساوی شد — از بین جواب‌های زیر یکی رو انتخاب کن:</p>
+  <div class="question-box" style="border-color:var(--gold-dim)">
+    <p class="lbl" style="color:var(--gold)">⚡ تساوی! دوباره رأی بده</p>
+    <p style="font-size:.95rem;color:var(--mauve);margin-top:.3rem;line-height:1.7">آرا مساوی شد — از بین جواب‌های زیر یکی رو انتخاب کن:</p>
   </div>
   <div id="wl-tb-list"></div>
   <div id="wl-tb-voted-area" class="card tc hidden">
@@ -814,13 +1243,12 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
   </div>
 </section>
 
-<!-- ── نتیجه دور ──────────────────────────── -->
 <section id="screen-wl-reveal" class="screen" style="align-items:center">
   <p class="lbl tc">برنده این دور 🏆</p>
-  <div id="wl-reveal-winner-card" class="who-winner-card pop" style="background:#facc15">
-    <div style="font-size:3rem">🎤</div>
-    <div id="wl-reveal-winner-name" class="who-winner-name" style="color:#0c0c0c">—</div>
-    <div id="wl-reveal-winner-votes" class="who-winner-votes" style="color:rgba(0,0,0,.55)"></div>
+  <div id="wl-reveal-winner-card" class="who-winner-card pop" style="background:linear-gradient(180deg,#F8D06E,#E9C46A 55%,#A8822F)">
+    <div style="font-size:2.8rem;line-height:1.2">🎤</div>
+    <div id="wl-reveal-winner-name" class="who-winner-name" style="color:#241000;text-shadow:none">—</div>
+    <div id="wl-reveal-winner-votes" class="who-winner-votes" style="color:rgba(0,0,0,.6)"></div>
   </div>
   <div class="card" style="width:100%">
     <p class="card-title">همه جواب‌ها</p>
@@ -834,7 +1262,6 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
   <p class="hint hidden" id="wl-next-wait">منتظر میزبان...</p>
 </section>
 
-<!-- ── پایان بازی خط کیه؟ ──────────────────── -->
 <section id="screen-wl-ended" class="screen" style="align-items:center">
   <div id="wl-my-rank-card" class="my-rank-card pop"></div>
   <div id="wl-winner-card" class="winner-card pop" style="width:100%">
@@ -859,12 +1286,125 @@ textarea.wl-textarea:focus{outline:none;border-color:rgba(129,140,248,.5);backgr
   <button class="btn-ghost" id="btn-wl-exit">خروج از بازی</button>
 </section>
 
+
+<!-- ══════════════════════════════════════════ -->
+<!-- ── دکتر فندرسکی ────────────────────────── -->
+<!-- ══════════════════════════════════════════ -->
+
+<!-- ── معرفی دکتر ─────────────────────────── -->
+<section id="screen-dr-intro" class="screen" style="align-items:center">
+  <p class="lbl tc">دکترِ این دور</p>
+  <div id="dr-intro-spot" class="spot swing" style="width:100%">
+    <span id="dr-intro-av"></span>
+    <div id="dr-intro-name" class="spot-name">—</div>
+    <div class="spot-role">باید ثابت کنه که واقعاً بلده</div>
+  </div>
+  <div class="plaque" style="width:100%">
+    <p class="plaque-lbl">تخصصش اینه</p>
+    <p id="dr-intro-profession" class="plaque-text">...</p>
+  </div>
+  <div id="dr-intro-doctor" class="hidden" style="width:100%;display:flex;flex-direction:column;gap:.6rem">
+    <p class="hint">تو <span id="dr-intro-mins">۳</span> دقیقه باید قانعشون کنی که این کارهٔ خودتی. هر وقت خواستی می‌تونی زودتر تمومش کنی.</p>
+    <button class="btn pulse-btn" id="btn-dr-launch">آماده‌ام — شروع کن</button>
+  </div>
+  <div id="dr-intro-others" class="hidden" style="width:100%">
+    <p class="hint">هر سؤالی داری آماده کن — قراره از سوراخ سوزن ردش کنی.</p>
+    <p class="hint" style="color:var(--gold-dim)">منتظر دکتر...</p>
+  </div>
+</section>
+
+<!-- ── اجرا (شمارش معکوس) ─────────────────── -->
+<section id="screen-dr-acting" class="screen" style="align-items:center">
+  <span id="dr-acting-chip" class="plaque-chip" style="width:100%">...</span>
+  <div id="dr-clock" class="clock">
+    <div id="dr-clock-num" class="clock-num">۳:۰۰</div>
+    <div class="clock-sub">تا پایان اجرا</div>
+  </div>
+  <div class="spot" style="width:100%;padding:1rem">
+    <span id="dr-acting-av"></span>
+    <div id="dr-acting-name" class="spot-name" style="font-size:1.5rem">—</div>
+    <div id="dr-acting-role" class="spot-role">روی صحنه‌ست</div>
+  </div>
+  <p id="dr-acting-hint" class="hint">ازش سؤال بپرسید — هر چی سخت‌تر بهتر!</p>
+  <button class="btn hidden" id="btn-dr-finish">✓ تموم کردم</button>
+</section>
+
+<!-- ── رأی‌گیری نوبتی ──────────────────────── -->
+<section id="screen-dr-voting" class="screen">
+  <span id="dr-vote-chip" class="plaque-chip">...</span>
+  <div id="dr-turn-spot" class="spot swing">
+    <span id="dr-turn-av"></span>
+    <div id="dr-turn-name" class="spot-name">—</div>
+    <div id="dr-turn-role" class="spot-role">نوبت اونه که نمره بده و بگه چرا</div>
+  </div>
+  <div>
+    <div class="turnbar"><div id="dr-turn-fill" class="turnbar-fill" style="width:100%"></div></div>
+    <p id="dr-turn-secs" class="hint" style="margin-top:.3rem">۱۵ ثانیه</p>
+  </div>
+  <div id="dr-rate-area" class="hidden">
+    <p class="lbl tc" style="margin-bottom:.4rem">چند می‌دی بهش؟ بلند بگو چرا</p>
+    <div id="dr-rate-pad" class="rate-pad"></div>
+    <div class="rate-scale" style="margin-top:.35rem"><span>۱ — کاملاً لو رفت</span><span>۱۰ — باورم شد</span></div>
+  </div>
+  <div id="dr-wait-area" class="card tc">
+    <p class="lbl" style="margin-bottom:.5rem">تا حالا کیا نمره دادن</p>
+    <div class="vote-pips" id="dr-vote-pips"></div>
+    <p id="dr-vote-count" class="hint" style="margin-top:.45rem"></p>
+  </div>
+</section>
+
+<!-- ── نتیجهٔ دکتر ─────────────────────────── -->
+<section id="screen-dr-reveal" class="screen" style="align-items:center">
+  <p class="lbl tc">نمرهٔ <span id="dr-reveal-who">—</span></p>
+  <div id="dr-medal" class="score-medal pop">
+    <div id="dr-medal-num" class="sm-num">۰</div>
+    <div class="sm-of">از ۱۰</div>
+  </div>
+  <p id="dr-reveal-rank" class="big-name" style="font-size:1.4rem"></p>
+  <div class="card" style="width:100%">
+    <p class="card-title">کی چند داد</p>
+    <div id="dr-reveal-ratings"></div>
+  </div>
+  <div class="card" style="width:100%">
+    <p class="card-title">جدول دکترها</p>
+    <div id="dr-reveal-board"></div>
+  </div>
+  <button class="btn hidden" id="btn-dr-next">دکتر بعدی ←</button>
+  <p class="hint hidden" id="dr-next-wait">منتظر میزبان...</p>
+</section>
+
+<!-- ── پایان بازی ──────────────────────────── -->
+<section id="screen-dr-ended" class="screen" style="align-items:center">
+  <div id="dr-my-rank-card" class="my-rank-card pop"></div>
+  <div id="dr-winner-card" class="winner-card pop" style="width:100%">
+    <p class="wlbl">معتبرترین دکتر 🩺</p>
+    <p id="dr-winner-name" class="wname">—</p>
+    <p id="dr-winner-pts" class="wscore">۰</p>
+  </div>
+  <div class="card" style="width:100%">
+    <p class="card-title">جدول نهایی</p>
+    <div id="dr-final-board"></div>
+  </div>
+  <div id="dr-again-picker" class="rounds-row hidden" style="width:100%">
+    <span class="rounds-lbl">وقت هر نفر (دقیقه)</span>
+    <div class="rounds-ctrl">
+      <button class="rbtn" id="btn-dr-again-minus">−</button>
+      <span id="dr-again-val">۳</span>
+      <button class="rbtn" id="btn-dr-again-plus">+</button>
+    </div>
+  </div>
+  <button class="btn hidden" id="btn-dr-play-again">دوباره بازی! 🩺</button>
+  <p class="hint hidden" id="dr-ended-wait">منتظر میزبان...</p>
+  <button class="btn-ghost" id="btn-dr-exit">خروج از بازی</button>
+</section>
+
 </div>
 <div id="toast"></div>
 <div id="confetti-wrap"></div>
 
 <script>
 var ws=null,myId=null,myRoomId=null,myGuess=null;
+var pendingCode=null;      // کدی که تو صفحهٔ اسم داریم واردش می‌شیم (null = ساخت اتاق)
 var selectedRounds=1,againRounds=1;
 var selectedWhoRounds=10,againWhoRounds=10;
 var selectedWlRounds=8,againWlRounds=8;
@@ -874,30 +1414,84 @@ var myWlVote=null;         // wl-game: target_id voted for this round
 var myWlTbVote=null;       // wl-game: target_id voted for in tiebreak
 var wlLastRound=-1;        // last rounds_played value seen in wl_writing — detects new rounds
 var currentMode='faztoumim';
+var selectedDrMins=3,againDrMins=3;
+var myRating=null;         // نمره‌ای که این دور دادم
+var drTurnSeen=null;       // آخرین نوبتی که دیدم — برای دوباره‌زدنِ نورافکن
 var SESS_KEY='faztoumim_v1';
 
 // ── Persian digits ──────────────────────────────────
 var FA=['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
 function fa(n){return String(n).replace(/[0-9]/g,function(d){return FA[+d]});}
 
-// ── Player colors ───────────────────────────────────
-var PCOLORS=['#818cf8','#f472b6','#34d399','#fb923c','#a78bfa','#38bdf8','#f87171','#facc15'];
+// ── Player colors — روی زمینهٔ مخملی خونده می‌شن ────
+var PCOLORS=['#E9C46A','#E8674E','#74D0E6','#8FBF6A','#FF4D8D','#C39BE8','#F2A13C','#4FC2A8'];
 function pcolor(players,id){
   var i=players.findIndex(function(p){return p.id===id;});
   return PCOLORS[Math.max(i,0)%PCOLORS.length];
 }
+
+// ── آواتارها ────────────────────────────────────────
+// هر بازیکن بر اساس جایگاهش تو اتاق یکی از ۱۰ تیپ سیب رو می‌گیره
+function pindex(players,id){
+  var i=players.findIndex(function(p){return p.id===id;});
+  return Math.max(i,0);
+}
+function avatar(players,id,size,extra){
+  var i=pindex(players,id);
+  var p=players[i]||{name:''};
+  return '<span class="pav pav'+(i%10)+' pav-'+(size||'sm')+(extra?' '+extra:'')
+    +'" style="--pav-ring:'+PCOLORS[i%PCOLORS.length]+'" title="'+escAttr(p.name)+'"'
+    +' role="img" aria-label="'+escAttr(p.name)+'"></span>';
+}
+function escAttr(t){return String(t).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');}
 
 // ── Session ─────────────────────────────────────────
 function saveSession(r,p){try{localStorage.setItem(SESS_KEY,JSON.stringify({r:r,p:p}));}catch(e){}}
 function clearSession(){try{localStorage.removeItem(SESS_KEY);}catch(e){}}
 function loadSession(){try{return JSON.parse(localStorage.getItem(SESS_KEY)||'null');}catch(e){return null;}}
 
+// ── اعلان ورود و خروج بازیکن‌ها ─────────────────────
+var knownPlayers=null;   // player_id → name — دفعهٔ اول بی‌صدا پر می‌شه
+
+function announceRoster(s){
+  var now={};
+  s.players.forEach(function(p){now[p.id]=p.name;});
+  if(knownPlayers){
+    s.players.forEach(function(p){
+      if(p.id!==myId&&!(p.id in knownPlayers)){
+        queueToast(avatar(s.players,p.id,'xs')+' <span>'+escHtml(p.name)+' اومد تو بازی</span>');
+      }
+    });
+    Object.keys(knownPlayers).forEach(function(id){
+      // آواتارِ کسی که رفته دیگه ساخته نمی‌شه، پس فقط اسمش رو می‌گیم
+      if(id!==myId&&!(id in now)){
+        queueToast('<span style="opacity:.6">🚪</span> <span>'+escHtml(knownPlayers[id])+' از بازی رفت</span>');
+      }
+    });
+  }
+  knownPlayers=now;
+}
+
 // ── Toast ────────────────────────────────────────────
-var toastT=null;
-function toast(msg){
+var toastT=null,toastQ=[],toastBusy=false;
+function toast(msg){showToast(msg,false,2000);}
+function showToast(msg,isHtml,ms){
   var el=document.getElementById('toast');
-  el.textContent=msg;el.classList.add('show');
-  clearTimeout(toastT);toastT=setTimeout(function(){el.classList.remove('show');},2000);
+  if(isHtml)el.innerHTML=msg; else el.textContent=msg;
+  el.classList.add('show');
+  clearTimeout(toastT);
+  toastT=setTimeout(function(){el.classList.remove('show');},ms||2000);
+}
+// اعلان‌ها پشت سر هم می‌آن تا وقتی دو نفر با هم می‌رسن، یکی گم نشه
+function queueToast(html){
+  toastQ.push(html);
+  pumpToast();
+}
+function pumpToast(){
+  if(toastBusy||!toastQ.length)return;
+  toastBusy=true;
+  showToast(toastQ.shift(),true,2200);
+  setTimeout(function(){toastBusy=false;pumpToast();},2500);
 }
 
 // ── Rounds pickers ───────────────────────────────────
@@ -914,23 +1508,53 @@ document.getElementById('btn-wl-rounds-plus').onclick=function(){if(selectedWlRo
 document.getElementById('btn-wl-again-minus').onclick=function(){if(againWlRounds>1){againWlRounds--;document.getElementById('wl-again-val').textContent=fa(againWlRounds);}};
 document.getElementById('btn-wl-again-plus').onclick=function(){if(againWlRounds<20){againWlRounds++;document.getElementById('wl-again-val').textContent=fa(againWlRounds);}};
 
+// ── دنیای فعال — رنگ کل اپ رو عوض می‌کنه ───────────
+function applyWorld(mode){
+  document.body.dataset.mode=(mode==='who'||mode==='wl')?mode:'faztoumim';
+}
+
+document.getElementById('btn-dr-mins-minus').onclick=function(){if(selectedDrMins>1){selectedDrMins--;document.getElementById('dr-mins-val').textContent=fa(selectedDrMins);}};
+document.getElementById('btn-dr-mins-plus').onclick=function(){if(selectedDrMins<5){selectedDrMins++;document.getElementById('dr-mins-val').textContent=fa(selectedDrMins);}};
+document.getElementById('btn-dr-again-minus').onclick=function(){if(againDrMins>1){againDrMins--;document.getElementById('dr-again-val').textContent=fa(againDrMins);}};
+document.getElementById('btn-dr-again-plus').onclick=function(){if(againDrMins<5){againDrMins++;document.getElementById('dr-again-val').textContent=fa(againDrMins);}};
+
 // ── Mode selector ────────────────────────────────────
 function selectMode(mode){
   currentMode=mode;
+  applyWorld(mode);
   send({action:'set_mode',mode:mode});
   document.getElementById('mode-faztoumim').classList.toggle('on',mode==='faztoumim');
   document.getElementById('mode-who').classList.toggle('on',mode==='who');
   document.getElementById('mode-wl').classList.toggle('on',mode==='wl');
+  document.getElementById('mode-dr').classList.toggle('on',mode==='dr');
   document.getElementById('rounds-picker').classList.toggle('hidden',mode!=='faztoumim');
   document.getElementById('who-rounds-picker').classList.toggle('hidden',mode!=='who');
   document.getElementById('wl-rounds-picker').classList.toggle('hidden',mode!=='wl');
+  document.getElementById('dr-rounds-picker').classList.toggle('hidden',mode!=='dr');
 }
 
 // ── Copy code ────────────────────────────────────────
+function copyText(txt){
+  if(navigator.clipboard&&window.isSecureContext){
+    return navigator.clipboard.writeText(txt).then(function(){return true;}).catch(function(){return legacyCopy(txt);});
+  }
+  return Promise.resolve(legacyCopy(txt));
+}
+function legacyCopy(txt){
+  try{
+    var ta=document.createElement('textarea');
+    ta.value=txt;ta.setAttribute('readonly','');
+    ta.style.cssText='position:fixed;top:0;left:0;opacity:0';
+    document.body.appendChild(ta);
+    ta.select();ta.setSelectionRange(0,ta.value.length);
+    var ok=document.execCommand('copy');
+    document.body.removeChild(ta);
+    return ok;
+  }catch(e){return false;}
+}
 document.getElementById('btn-copy-code').onclick=function(){
   var code=this.textContent.trim();
-  if(navigator.clipboard){navigator.clipboard.writeText(code).then(function(){toast('کپی شد! '+code);});}
-  else toast(code);
+  copyText(code).then(function(ok){toast(ok?('کپی شد! '+code):code);});
 };
 
 // ── Game bar ─────────────────────────────────────────
@@ -956,10 +1580,11 @@ function show(id){
 // ── Animated score count-up ──────────────────────────
 function countUp(el,from,to){
   var dur=600,start=Date.now();
+  var suffix=' <span style="font-weight:400;font-size:.68rem;color:var(--mauve-dim)">امتیاز</span>';
   (function tick(){
     var p=Math.min((Date.now()-start)/dur,1);
     var ease=1-Math.pow(1-p,3);
-    el.textContent=fa(Math.round(from+(to-from)*ease));
+    el.innerHTML=fa(Math.round(from+(to-from)*ease))+suffix;
     if(p<1)requestAnimationFrame(tick);
   })();
 }
@@ -973,7 +1598,7 @@ function scoreList(players,elId,actorId,delta){
     var prev=isAct&&delta>0?(p.score-delta):p.score;
     var d=isAct&&delta>0?'<span class="sdelta">+'+fa(delta)+'</span>':'';
     return '<div class="srow'+(isAct?' hl':'')+'" style="animation:rowSlide .3s '+(i*.06)+'s both">'
-      +'<span class="spts" data-from="'+prev+'" data-to="'+p.score+'">'+d+fa(p.score)+' <span style="font-weight:400;font-size:.68rem;color:#58587a">امتیاز</span></span>'
+      +'<span class="spts" data-from="'+prev+'" data-to="'+p.score+'">'+d+fa(p.score)+' <span style="font-weight:400;font-size:.68rem;color:var(--mauve-dim)">امتیاز</span></span>'
       +'<span class="sname">'+p.name+(p.id===myId?' <span class="badge-you">(تو)</span>':'')+'</span>'
       +'<span class="srank">'+fa(i+1)+'</span>'
       +'</div>';
@@ -997,43 +1622,101 @@ function voterDots(players,actorId,guessedIds,containerId){
   var nonActors=players.filter(function(p){return p.id!==actorId;});
   document.getElementById(containerId).innerHTML=nonActors.map(function(p){
     var done=ids.indexOf(p.id)>=0;
-    return '<div class="vdot '+(done?'done':'pending')+'" style="background:'+pcolor(players,p.id)+'" title="'+p.name+'">'+p.name.charAt(0)+'</div>';
+    return avatar(players,p.id,'sm',done?'done':'pending');
   }).join('');
 }
 
 // ── Exit ─────────────────────────────────────────────
 function doExit(){
   send({action:'exit'});
-  clearSession();myId=null;myRoomId=null;myGuess=null;prevScores={};
+  if(ws){try{ws.onopen=ws.onmessage=ws.onclose=ws.onerror=null;ws.close();}catch(e){}ws=null;}
+  clearSession();myId=null;myRoomId=null;myGuess=null;prevScores={};pendingCode=null;
+  stopTicker();myRating=null;drTurnSeen=null;knownPlayers=null;toastQ=[];
+  clearTimeout(_reconnectTimer);_reconnectTimer=null;_reconnectAttempts=0;reconnectBanner(false);
+  document.getElementById('join-code').value='';
   hideGameBar();show('home');
 }
 document.getElementById('btn-exit').onclick=function(){if(confirm('از بازی خارج بشی؟'))doExit();};
 document.getElementById('btn-leave-lobby').onclick=doExit;
-document.getElementById('btn-exit-end').onclick=doExit;
+document.getElementById('btn-exit-end').onclick=function(){send({action:'return_to_lobby'});};
 
-// ── WebSocket ────────────────────────────────────────
-var _reconnectAttempts=0;
+
+// ══════════════════════════════════════════════════════════
+// WebSocket
+//
+// قطع شدن اتصال هرگز به معنی خارج شدن از بازی نیست. تا وقتی
+// خودِ بازیکن دکمهٔ خروج رو نزده، شناسهٔ اتاق نگه داشته می‌شه و
+// بی‌نهایت تلاش برای وصل شدن دوباره ادامه داره.
+// ══════════════════════════════════════════════════════════
+var _reconnectAttempts=0,_reconnectTimer=null;
+
+function reconnectBanner(show){
+  var el=document.getElementById('reconnect-bar');
+  if(el)el.classList.toggle('hidden',!show);
+}
+
+function scheduleReconnect(){
+  if(!myRoomId||!myId)return;          // خروج عمدی — دیگه تلاش نکن
+  if(_reconnectTimer)return;
+  reconnectBanner(true);
+  var steps=[1000,2000,4000,8000,15000];
+  var delay=steps[Math.min(_reconnectAttempts,steps.length-1)];
+  _reconnectAttempts++;
+  _reconnectTimer=setTimeout(function(){
+    _reconnectTimer=null;
+    if(myRoomId&&myId)connectWS(myRoomId,myId);
+  },delay);
+}
+
+// وقتی شبکه برگشت یا گوشی از خواب دراومد، فوری تلاش کن —
+// منتظر نوبت بعدیِ backoff نمون
+function reconnectNow(){
+  if(!myRoomId||!myId)return;
+  if(ws&&ws.readyState<=1)return;      // وصل هست یا داره وصل می‌شه
+  clearTimeout(_reconnectTimer);_reconnectTimer=null;
+  _reconnectAttempts=0;
+  connectWS(myRoomId,myId);
+}
+window.addEventListener('online',reconnectNow);
+document.addEventListener('visibilitychange',function(){
+  if(!document.hidden)reconnectNow();
+});
 function connectWS(roomId,playerId){
+  // سوکت قبلی رو کامل ببند و هندلرهاش رو پاک کن. وگرنه وقتی سرور
+  // اون رو می‌بنده، onclose‌اش با شناسه‌های اتاق *جدید* اجرا می‌شه و
+  // یک اتصال تکراری می‌سازه.
+  if(ws){
+    try{ws.onopen=ws.onmessage=ws.onclose=ws.onerror=null;ws.close();}catch(e){}
+    ws=null;
+  }
+  // فهرست بازیکن‌ها به عمرِ همین اتصال گره خورده. با اتاق جدید باید
+  // از صفر پر بشه، وگرنه اهالیِ اتاق قبلی «رفتن» اعلام می‌شن.
+  knownPlayers=null;toastQ=[];
   var proto=location.protocol==='https:'?'wss':'ws';
   ws=new WebSocket(proto+'://'+location.host+'/ws/'+roomId+'/'+playerId);
-  ws.onopen=function(){_reconnectAttempts=0;};
+  ws.onopen=function(){_reconnectAttempts=0;reconnectBanner(false);};
   ws.onmessage=function(e){
     var d=JSON.parse(e.data);
     if(d.error==='room_not_found'||d.error==='اتاق پیدا نشد'){
-      clearSession();myId=null;myRoomId=null;hideGameBar();show('home');toast('اتاق پیدا نشد');return;
+      clearSession();myId=null;myRoomId=null;hideGameBar();reconnectBanner(false);show('home');
+      toast('اتاق دیگه وجود نداره');return;
+    }
+    if(d.error==='not_in_room'){
+      // جای این نفر تو اتاق نیست (مثلاً سرور ریستارت شده). چون ورود
+      // دوباره با همون اسم وسط بازی هم مجازه، می‌بریمش سر مرحلهٔ اسم
+      // با کد از پیش پر شده تا با یک ضربه برگرده.
+      var back=d.room_id||myRoomId;
+      clearSession();myId=null;myRoomId=null;hideGameBar();reconnectBanner(false);
+      if(back)document.getElementById('join-code').value=back;
+      goToNameStep(back||null);
+      toast('دوباره وارد شو');return;
     }
     if(d.error){showErr(d.error);return;}
     render(d);
   };
   ws.onclose=function(){
-    if(!myRoomId||!myId)return;
-    if(_reconnectAttempts<5){
-      _reconnectAttempts++;
-      setTimeout(function(){connectWS(myRoomId,myId);},2000);
-    }else{
-      clearSession();myId=null;myRoomId=null;
-      hideGameBar();show('home');toast('اتصال قطع شد — دوباره وارد شو');
-    }
+    // نشست هرگز اینجا پاک نمی‌شه — بازیکن هنوز عضو اتاقه
+    scheduleReconnect();
   };
 }
 function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
@@ -1041,6 +1724,8 @@ function send(o){if(ws&&ws.readyState===1)ws.send(JSON.stringify(o));}
 // ── Master render ────────────────────────────────────
 function render(s){
   var am=s.actor_id===myId;
+  announceRoster(s);
+  if(s.game_mode)applyWorld(s.game_mode);
   if(s.state==='acting'){
     myGuess=null;prevScores={};
     s.players.forEach(function(p){prevScores[p.id]=p.score;});
@@ -1049,8 +1734,9 @@ function render(s){
   if(s.state==='wl_writing')myWlVote=null;
 
   var gameBarStates=['acting','guessing','reveal','who_preparing','who_voting','who_tiebreak','who_reveal',
-    'wl_writing','wl_voting','wl_tiebreak','wl_reveal'];
-  if(s.state==='lobby')hideGameBar();
+    'wl_writing','wl_voting','wl_tiebreak','wl_reveal',
+    'dr_intro','dr_acting','dr_voting','dr_reveal'];
+  if(s.state==='lobby'){hideGameBar();stopTicker();}
   else if(gameBarStates.indexOf(s.state)>=0)showGameBar(s.rounds_played,s.max_rounds,s.players,null);
 
   // ── faztoumim ───────────────────────────────────────
@@ -1073,6 +1759,12 @@ function render(s){
   else if(s.state==='wl_tiebreak'       )renderWlTiebreak(s);
   else if(s.state==='wl_reveal'         )renderWlReveal(s);
   else if(s.state==='wl_ended'          )renderWlEnded(s);
+  // ── دکتر فندرسکی ────────────────────────────────────
+  else if(s.state==='dr_intro'          )renderDrIntro(s);
+  else if(s.state==='dr_acting'         )renderDrActing(s);
+  else if(s.state==='dr_voting'         )renderDrVoting(s);
+  else if(s.state==='dr_reveal'         )renderDrReveal(s);
+  else if(s.state==='dr_ended'          )renderDrEnded(s);
 }
 
 function renderLobby(s){
@@ -1080,12 +1772,51 @@ function renderLobby(s){
   document.getElementById('btn-copy-code').textContent=s.room_id;
   document.getElementById('lobby-players').innerHTML=s.players.map(function(p,i){
     return '<div class="pitem" style="animation:playerIn .3s '+(i*.06)+'s both">'
-      +'<div class="avatar" style="background:'+PCOLORS[i%PCOLORS.length]+'">'+p.name.charAt(0)+'</div>'
-      +'<span class="pname">'+p.name+'</span>'
+      +avatar(s.players,p.id,'sm',p.connected===false?'offline':'')
+      +'<span class="pname"'+(p.connected===false?' style="opacity:.55"':'')+'>'+p.name+'</span>'
+      +(p.connected===false?'<span class="badge-off">قطع</span>':'')
       +(p.id===s.host_id?'<span class="badge">میزبان</span>':'')
       +(p.id===myId&&p.id!==s.host_id?'<span class="badge-you">تو</span>':'')
       +'</div>';
   }).join('');
+  var sb=document.getElementById('lobby-scoreboard');
+  if(s.games_played>0){
+    sb.classList.remove('hidden');
+    var sorted=[].concat(s.players).sort(function(a,b){return b.total_score-a.total_score;});
+    var maxPts=sorted[0]?sorted[0].total_score:1;
+    var rankLabels=['🥇','🥈','🥉'];
+    var rowClasses=['sb-row-1','sb-row-2','sb-row-3'];
+    var barClasses=['sb-bar-1','',''];
+    var rankClasses=['sb-rank-1','sb-rank-2','sb-rank-3'];
+    var ptsClasses=['sb-pts-1','',''];
+    var avClasses=['sb-av-1','',''];
+    document.getElementById('lobby-scores').innerHTML=
+      '<div class="sb-header">'
+        +'<span class="sb-title">امتیاز کل</span>'
+        +'<span class="sb-games">'+s.games_played+' بازی</span>'
+      +'</div>'
+      +sorted.map(function(p,i){
+        var isMe=p.id===myId;
+        var pIdx=s.players.findIndex(function(x){return x.id===p.id;});
+        var color=PCOLORS[pIdx%PCOLORS.length];
+        var barPct=maxPts>0?Math.max(8,Math.round((p.total_score/maxPts)*100)):8;
+        var rClass=rowClasses[i]||'';
+        var bClass=barClasses[i]||'';
+        var rkClass=rankClasses[i]||'sb-rank';
+        var ptClass=ptsClasses[i]||'';
+        var avClass=avClasses[i]||'';
+        var delay=(i*.08)+'s';
+        return '<div class="sb-row '+rClass+'" style="animation-delay:'+delay+'">'
+          +'<div class="sb-bar '+bClass+'" style="--bar-w:'+barPct+'%;animation-delay:'+delay+'"></div>'
+          +(i===0?'<span class="sb-crown">👑</span>':'<span class="sb-rank '+rkClass+'">'+(i+1)+'</span>')
+          +avatar(s.players,p.id,'xs')
+          +'<span class="sb-name'+(isMe?' sb-name-me':'')+'">'+(isMe?'⬤ ':'')+p.name+'</span>'
+          +'<span class="sb-pts '+ptClass+'">'+p.total_score+'</span>'
+          +'</div>';
+      }).join('');
+  }else{
+    sb.classList.add('hidden');
+  }
   var isHost=myId===s.host_id;
   var btn=document.getElementById('btn-start'),hint=document.getElementById('lobby-hint');
   var modePicker=document.getElementById('mode-picker');
@@ -1098,14 +1829,17 @@ function renderLobby(s){
     document.getElementById('mode-faztoumim').classList.toggle('on',currentMode==='faztoumim');
     document.getElementById('mode-who').classList.toggle('on',currentMode==='who');
     document.getElementById('mode-wl').classList.toggle('on',currentMode==='wl');
+    document.getElementById('mode-dr').classList.toggle('on',currentMode==='dr');
     document.getElementById('rounds-picker').classList.toggle('hidden',currentMode!=='faztoumim');
     document.getElementById('who-rounds-picker').classList.toggle('hidden',currentMode!=='who');
     document.getElementById('wl-rounds-picker').classList.toggle('hidden',currentMode!=='wl');
+    document.getElementById('dr-rounds-picker').classList.toggle('hidden',currentMode!=='dr');
   }else{
     btn.style.display='none';modePicker.classList.add('hidden');
     document.getElementById('rounds-picker').classList.add('hidden');
     document.getElementById('who-rounds-picker').classList.add('hidden');
     document.getElementById('wl-rounds-picker').classList.add('hidden');
+    document.getElementById('dr-rounds-picker').classList.add('hidden');
     hint.textContent='منتظر میزبان برای شروع...';
   }
 }
@@ -1115,7 +1849,7 @@ function renderLobby(s){
 function whoVoteDots(players,votedIds,containerId){
   document.getElementById(containerId).innerHTML=players.map(function(p){
     var done=(votedIds||[]).indexOf(p.id)>=0;
-    return '<div class="vdot '+(done?'done':'pending')+'" style="background:'+pcolor(players,p.id)+'">'+p.name.charAt(0)+'</div>';
+    return avatar(players,p.id,'sm',done?'done':'pending');
   }).join('');
 }
 
@@ -1137,7 +1871,7 @@ function buildVoteGrid(players,votedIds,myVoteId,gridId,onVote,isTiebreak,tiedId
   var grid=document.getElementById(gridId);
   grid.innerHTML=targets.map(function(p,i){
     return '<button class="vote-btn'+(myVoteId===p.id?' chosen':'')+'" style="animation:vbtnIn .2s '+(i*.04)+'s both" data-tid="'+p.id+'">'
-      +'<div class="vote-av" style="background:'+pcolor(players,p.id)+'">'+p.name.charAt(0)+'</div>'
+      +avatar(players,p.id,'sm')
       +'<span class="vote-name">'+p.name+'</span>'
       +'</button>';
   }).join('');
@@ -1217,8 +1951,8 @@ function renderWhoReveal(s){
   var wnames=wids.map(function(wid){var p=s.players.find(function(x){return x.id===wid;});return p?p.name:'?';});
   var wcard=document.getElementById('who-winner-card');
   var wcolor=wids.length>0?pcolor(s.players,wids[0]):'#818cf8';
-  wcard.style.background=wcolor;
-  wcard.style.boxShadow='0 0 0 1px rgba(255,255,255,.07),0 24px 60px '+wcolor+'44';
+  wcard.style.background='linear-gradient(180deg,color-mix(in srgb,'+wcolor+' 52%,#130409),color-mix(in srgb,'+wcolor+' 26%,#130409))';
+  wcard.style.boxShadow='0 0 0 1px rgba(0,0,0,.5),0 22px 55px rgba(0,0,0,.6),0 0 40px '+wcolor+'33';
   wcard.classList.remove('pop');void wcard.offsetWidth;wcard.classList.add('pop');
   document.getElementById('who-winner-name').textContent=wnames.join(' و ');
   document.getElementById('who-winner-votes').textContent=fa(s.who_winner_votes||0)+' رأی گرفت 😬';
@@ -1282,7 +2016,7 @@ function renderWlWriting(s){
   // Always update dots + counter silently
   document.getElementById('wl-write-dots').innerHTML=s.players.map(function(p){
     var done=(s.wl_submitted_ids||[]).indexOf(p.id)>=0;
-    return '<div class="vdot '+(done?'done':'pending')+'" style="background:'+pcolor(s.players,p.id)+'">'+p.name.charAt(0)+'</div>';
+    return avatar(s.players,p.id,'sm',done?'done':'pending');
   }).join('');
   document.getElementById('wl-write-count').textContent=fa(s.wl_submitted_count||0)+' از '+fa(s.players.length)+' نوشتن';
   var isHost=myId===s.host_id;
@@ -1297,7 +2031,7 @@ function renderWlVoting(s){
   // Always silently update dots + counter — never skip this
   document.getElementById('wl-voted-dots').innerHTML=s.players.map(function(p){
     var done=(s.wl_voted_ids||[]).indexOf(p.id)>=0;
-    return '<div class="vdot '+(done?'done':'pending')+'" style="background:'+pcolor(s.players,p.id)+'">'+p.name.charAt(0)+'</div>';
+    return avatar(s.players,p.id,'sm',done?'done':'pending');
   }).join('');
   document.getElementById('wl-voted-count').textContent=fa((s.wl_voted_ids||[]).length)+' از '+fa(s.players.length)+' رأی دادن';
   var votedArea=document.getElementById('wl-voted-area');
@@ -1332,7 +2066,7 @@ function renderWlVoting(s){
       document.getElementById('wl-voted-count').textContent='رأی دادی! منتظر بقیه...';
       document.getElementById('wl-voted-dots').innerHTML=s.players.map(function(p){
         var done=(s.wl_voted_ids||[]).indexOf(p.id)>=0||(p.id===myId);
-        return '<div class="vdot '+(done?'done':'pending')+'" style="background:'+pcolor(s.players,p.id)+'">'+p.name.charAt(0)+'</div>';
+        return avatar(s.players,p.id,'sm',done?'done':'pending');
       }).join('');
       votedArea.classList.remove('hidden');
       send({action:'wl_vote',target_id:myWlVote});
@@ -1346,7 +2080,7 @@ function renderWlTiebreak(s){
   // Always update dots silently
   document.getElementById('wl-tb-voted-dots').innerHTML=s.players.map(function(p){
     var done=(s.wl_voted_ids||[]).indexOf(p.id)>=0;
-    return '<div class="vdot '+(done?'done':'pending')+'" style="background:'+pcolor(s.players,p.id)+'">'+p.name.charAt(0)+'</div>';
+    return avatar(s.players,p.id,'sm',done?'done':'pending');
   }).join('');
   document.getElementById('wl-tb-voted-count').textContent=fa((s.wl_voted_ids||[]).length)+' از '+fa(s.players.length)+' رأی دادن';
   var tbArea=document.getElementById('wl-tb-voted-area');
@@ -1363,8 +2097,8 @@ function renderWlTiebreak(s){
   var list=document.getElementById('wl-tb-list');
   list.innerHTML=answers.map(function(a,i){
     var isMine=a.id===myAnswerId;
-    return '<div class="wl-answer-card'+(isMine?' mine':'')+'" style="animation:wlCardIn .25s '+(i*.06)+'s both;border-color:rgba(251,146,60,.3)" data-tid="'+a.id+'">'
-      +'<div class="wl-ans-label" style="background:rgba(251,146,60,.15);color:#fb923c">'+LABELS[i]+'</div>'
+    return '<div class="wl-answer-card'+(isMine?' mine':'')+'" style="animation:wlCardIn .25s '+(i*.06)+'s both;border-color:var(--gold-dim)" data-tid="'+a.id+'">'
+      +'<div class="wl-ans-label" style="background:rgba(233,196,106,.15);color:var(--gold)">'+LABELS[i]+'</div>'
       +'<div class="wl-ans-body"><div class="wl-ans-text">'+escHtml(a.text)+'</div>'
       +(isMine?'<div class="wl-ans-author">جواب توئه</div>':'')
       +'</div></div>';
@@ -1428,21 +2162,21 @@ function renderWlEnded(s){
   var myPlayer=myRank>0?sorted[myRank-1]:null;
   // personal rank
   var rankStyles=[
-    {bg:'linear-gradient(135deg,#f59e0b,#fbbf24)',emoji:'🥇',txt:'قهرمان!'},
-    {bg:'linear-gradient(135deg,#64748b,#94a3b8)',emoji:'🥈',txt:'نقره!'},
-    {bg:'linear-gradient(135deg,#92400e,#b45309)',emoji:'🥉',txt:'برنز!'},
+    {bg:'linear-gradient(180deg,#F8D06E,#E9C46A 55%,#A8822F)',emoji:'🥇',txt:'قهرمان!'},
+    {bg:'linear-gradient(180deg,#E8E2D4,#B9B2A4 55%,#8A8377)',emoji:'🥈',txt:'نقره!'},
+    {bg:'linear-gradient(180deg,#D89A6A,#B06B3C 55%,#7A4520)',emoji:'🥉',txt:'برنز!'},
   ];
-  var rs=myRank>=1&&myRank<=3?rankStyles[myRank-1]:{bg:'rgba(255,255,255,.06)',emoji:'',txt:'بازی تموم شد'};
+  var rs=myRank>=1&&myRank<=3?rankStyles[myRank-1]:{bg:'linear-gradient(180deg,#2C0B1F,#22091A)',emoji:'',txt:'بازی تموم شد'};
   var mrc=document.getElementById('wl-my-rank-card');
   mrc.style.background=rs.bg;
   mrc.classList.remove('pop');void mrc.offsetWidth;mrc.classList.add('pop');
+  mrc.classList.toggle('rank-plain',!(myRank>=1&&myRank<=3));
   mrc.innerHTML='<div class="rank-lbl">نتیجه تو</div>'
     +(rs.emoji?'<div style="font-size:2.6rem;line-height:1;margin:.2rem 0">'+rs.emoji+'</div>':'')
     +'<div class="rank-num">رتبه '+fa(myRank)+'</div>'
     +(myPlayer?'<div class="rank-score">'+fa(scores[myPlayer.id]||0)+' رأی</div>':'');
   // winner card
   var wc=document.getElementById('wl-winner-card');
-  wc.style.backgroundImage='linear-gradient(135deg,#f59e0b,#fbbf24,#f59e0b)';
   wc.classList.remove('pop');void wc.offsetWidth;wc.classList.add('pop');
   document.getElementById('wl-winner-name').textContent=w?w.name:'—';
   document.getElementById('wl-winner-pts').textContent=fa(scores[w?w.id:'']||0)+' رأی';
@@ -1466,6 +2200,224 @@ function wlScoreList(players,scores,elId,highlightIds){
   }).join('');
 }
 
+// ══════════════════════════════════════════════════════════
+// دکتر فندرسکی
+//
+// سرور صاحب زمانه. اینجا فقط از «ثانیهٔ باقی‌مانده»‌ای که
+// سرور فرستاده، یک شمارش محلی می‌سازیم — پس اختلاف ساعت
+// گوشی‌ها هیچ اثری نداره. عوض شدن وضعیت همیشه با سروره.
+// ══════════════════════════════════════════════════════════
+var drTicker=null;
+
+function stopTicker(){ if(drTicker){clearInterval(drTicker);drTicker=null;} }
+
+function mmss(sec){
+  var m=Math.floor(sec/60), s=sec%60;
+  return fa(m)+':'+fa(s<10?'0'+s:s);
+}
+
+// از ثانیهٔ باقی‌مانده یک هدف محلی می‌سازه و تا صفر می‌شمره
+function runTicker(leftSeconds,totalSeconds,onTick){
+  stopTicker();
+  var target=Date.now()+leftSeconds*1000;
+  function tick(){
+    var left=Math.max(0,(target-Date.now())/1000);
+    onTick(left,totalSeconds);
+    if(left<=0)stopTicker();
+  }
+  tick();
+  drTicker=setInterval(tick,200);
+}
+
+function drDoctorAvatar(s,elId,size){
+  var el=document.getElementById(elId);
+  if(el)el.innerHTML=s.dr_doctor_id?avatar(s.players,s.dr_doctor_id,size||'lg'):'';
+}
+
+function renderDrIntro(s){
+  show('dr-intro');stopTicker();
+  drTurnSeen=null;myRating=null;
+  drDoctorAvatar(s,'dr-intro-av','lg');
+  document.getElementById('dr-intro-name').textContent=s.dr_doctor_name||'—';
+  document.getElementById('dr-intro-profession').textContent=s.dr_profession||'...';
+  document.getElementById('dr-intro-mins').textContent=fa(Math.round((s.dr_seconds||180)/60));
+  var iAmDoctor=s.dr_doctor_id===myId;
+  document.getElementById('dr-intro-doctor').classList.toggle('hidden',!iAmDoctor);
+  document.getElementById('dr-intro-others').classList.toggle('hidden',iAmDoctor);
+  replaySpot('dr-intro-spot');
+}
+
+function renderDrActing(s){
+  var wasActive=document.getElementById('screen-dr-acting').classList.contains('active');
+  show('dr-acting');
+  document.getElementById('dr-acting-chip').textContent=s.dr_profession||'';
+  drDoctorAvatar(s,'dr-acting-av','md');
+  document.getElementById('dr-acting-name').textContent=s.dr_doctor_name||'—';
+  var iAmDoctor=s.dr_doctor_id===myId;
+  document.getElementById('dr-acting-role').textContent=iAmDoctor?'نوبت توئه':'روی صحنه‌ست';
+  document.getElementById('dr-acting-hint').textContent=iAmDoctor
+    ? 'هر چی پرسیدن با اطمینان جواب بده — کسی نمی‌دونه این شغل وجود نداره.'
+    : 'ازش سؤال بپرسید — هر چی سخت‌تر بهتر!';
+  document.getElementById('btn-dr-finish').classList.toggle('hidden',!iAmDoctor);
+  var clock=document.getElementById('dr-clock'),num=document.getElementById('dr-clock-num');
+  var total=s.dr_seconds||180;
+  runTicker(s.dr_time_left!=null?s.dr_time_left:total,total,function(left){
+    num.textContent=mmss(Math.ceil(left));
+    clock.style.setProperty('--p',Math.max(0,Math.min(100,left/total*100)));
+    clock.classList.toggle('urgent',left<=30);
+  });
+}
+
+function renderDrVoting(s){
+  show('dr-voting');
+  document.getElementById('dr-vote-chip').textContent=
+    (s.dr_doctor_name?s.dr_doctor_name+' · ':'')+(s.dr_profession||'');
+  var turnId=s.dr_turn_id,myTurn=turnId===myId;
+  // نورافکن فقط وقتی نوبت عوض می‌شه دوباره می‌چرخه
+  if(turnId!==drTurnSeen){
+    drTurnSeen=turnId;myRating=null;
+    replaySpot('dr-turn-spot');
+  }
+  var voter=s.players.find(function(p){return p.id===turnId;});
+  document.getElementById('dr-turn-av').innerHTML=turnId?avatar(s.players,turnId,'lg'):'';
+  document.getElementById('dr-turn-name').textContent=myTurn?'نوبت توئه!':(voter?voter.name:'—');
+  document.getElementById('dr-turn-role').textContent=myTurn
+    ? 'نمره بده و بلند بگو چرا'
+    : 'داره نمره می‌ده و می‌گه چرا';
+
+  // صفحه‌کلید نمره فقط برای صاحب نوبت
+  document.getElementById('dr-rate-area').classList.toggle('hidden',!myTurn||myRating!=null);
+  document.getElementById('dr-wait-area').classList.toggle('hidden',myTurn&&myRating==null);
+  if(myTurn&&myRating==null)buildRatePad();
+
+  // نوار ۱۵ ثانیه
+  var total=s.dr_turn_total||15,fill=document.getElementById('dr-turn-fill'),secs=document.getElementById('dr-turn-secs');
+  runTicker(s.dr_turn_left!=null?s.dr_turn_left:total,total,function(left){
+    fill.style.width=Math.max(0,left/total*100)+'%';
+    fill.classList.toggle('low',left<=5);
+    secs.textContent=fa(Math.ceil(left))+' ثانیه';
+  });
+
+  // پیپ‌ها: کی نمره داده، نوبت کیه
+  var order=s.dr_vote_order||[],rated=s.dr_rated_ids||[];
+  document.getElementById('dr-vote-pips').innerHTML=order.map(function(pid){
+    var cls=rated.indexOf(pid)>=0?'on':(pid===turnId?'now':'');
+    return '<span class="vpip '+cls+'"></span>';
+  }).join('');
+  document.getElementById('dr-vote-count').textContent=
+    fa(s.dr_votes_in||0)+' از '+fa(s.dr_voters_total||order.length)+' نمره دادن';
+}
+
+function buildRatePad(){
+  var pad=document.getElementById('dr-rate-pad');
+  if(pad.childElementCount===10)return;         // دوباره نساز — تپش می‌ده
+  var html='';
+  for(var i=1;i<=10;i++)html+='<button class="rbtn-num" data-r="'+i+'">'+fa(i)+'</button>';
+  pad.innerHTML=html;
+  pad.querySelectorAll('.rbtn-num').forEach(function(b){
+    b.addEventListener('click',function(){
+      if(myRating!=null)return;
+      myRating=parseInt(b.dataset.r,10);
+      b.classList.add('picked');
+      pad.querySelectorAll('.rbtn-num').forEach(function(x){x.disabled=true;});
+      send({action:'dr_rate',rating:myRating});
+      // بازخورد فوری — منتظر جواب سرور نمی‌مونیم
+      setTimeout(function(){
+        document.getElementById('dr-rate-area').classList.add('hidden');
+        document.getElementById('dr-wait-area').classList.remove('hidden');
+        pad.innerHTML='';
+      },220);
+    },{once:true});
+  });
+}
+
+function replaySpot(id){
+  var el=document.getElementById(id);
+  if(!el)return;
+  el.classList.remove('swing');void el.offsetWidth;el.classList.add('swing');
+}
+
+function renderDrReveal(s){
+  show('dr-reveal');stopTicker();
+  myRating=null;drTurnSeen=null;
+  document.getElementById('dr-reveal-who').textContent=s.dr_doctor_name||'—';
+  var avg=s.dr_round_avg||0;
+  document.getElementById('dr-medal-num').textContent=fa(String(avg));
+  var medal=document.getElementById('dr-medal');
+  medal.classList.remove('pop');void medal.offsetWidth;medal.classList.add('pop');
+  var rank=s.dr_doctor_rank||0;
+  document.getElementById('dr-reveal-rank').textContent=rank?('الان رتبهٔ '+fa(rank)+' جدوله'):'';
+  // کی چند داد
+  // مبنا خودِ نمره‌هاست، نه ترتیب نوبت — اینطوری حتی اگه ترتیب
+  // نرسیده باشه، معلومه هر داور چند داده. کسانی که نمره ندادن هم
+  // از روی ترتیب نوبت اضافه می‌شن.
+  var rated=(s.dr_ratings||[]);
+  var order=(s.dr_vote_order||[]).slice();
+  rated.forEach(function(r){if(order.indexOf(r.voter_id)<0)order.push(r.voter_id);});
+  document.getElementById('dr-reveal-ratings').innerHTML=order.map(function(pid){
+    var r=rated.find(function(x){return x.voter_id===pid;});
+    var p=s.players.find(function(x){return x.id===pid;});
+    var nm=p?p.name:(r?r.voter:'؟');
+    return '<div class="rate-row">'+(p?avatar(s.players,pid,'xs'):'')
+      +'<span class="rr-name">'+escHtml(nm)+'</span>'
+      +(r?'<span class="rr-num">'+fa(r.rating)+'</span>':'<span class="rr-skip">نمره نداد</span>')
+      +'</div>';
+  }).join('');
+  drBoard(s,'dr-reveal-board',s.dr_doctor_id);
+  var isHost=myId===s.host_id,isLast=s.rounds_played>=s.max_rounds-1;
+  var nb=document.getElementById('btn-dr-next'),wh=document.getElementById('dr-next-wait');
+  if(isHost){nb.textContent=isLast?'نتیجه نهایی 🏆':'دکتر بعدی ←';nb.classList.remove('hidden');wh.classList.add('hidden');}
+  else{nb.classList.add('hidden');wh.classList.remove('hidden');}
+}
+
+function drBoard(s,elId,highlightId){
+  var totals=s.dr_totals||{};
+  var sorted=[].concat(s.players).sort(function(a,b){return (totals[b.id]||0)-(totals[a.id]||0);});
+  document.getElementById(elId).innerHTML=sorted.map(function(p,i){
+    var hl=p.id===highlightId;
+    return '<div class="srow'+(hl?' hl':'')+'" style="animation:rowSlide .3s '+(i*.06)+'s both">'
+      +'<span class="spts">'+fa(String(totals[p.id]||0))+'</span>'
+      +'<span class="sname">'+p.name+(p.id===myId?' <span class="badge-you">(تو)</span>':'')+'</span>'
+      +'<span class="srank">'+fa(i+1)+'</span>'
+      +'</div>';
+  }).join('');
+}
+
+function renderDrEnded(s){
+  show('dr-ended');hideGameBar();stopTicker();launchConfetti();
+  var totals=s.dr_totals||{};
+  var sorted=[].concat(s.players).sort(function(a,b){return (totals[b.id]||0)-(totals[a.id]||0);});
+  var w=sorted[0];
+  var myRank=sorted.findIndex(function(p){return p.id===myId;})+1;
+  var rankStyles=[
+    {bg:'linear-gradient(180deg,#F8D06E,#E9C46A 55%,#A8822F)',emoji:'🥇'},
+    {bg:'linear-gradient(180deg,#E8E2D4,#B9B2A4 55%,#8A8377)',emoji:'🥈'},
+    {bg:'linear-gradient(180deg,#D89A6A,#B06B3C 55%,#7A4520)',emoji:'🥉'},
+  ];
+  var rs=myRank>=1&&myRank<=3?rankStyles[myRank-1]:{bg:'linear-gradient(180deg,#2A0B12,#1E0810)',emoji:''};
+  var mrc=document.getElementById('dr-my-rank-card');
+  mrc.style.background=rs.bg;
+  mrc.classList.toggle('rank-plain',!(myRank>=1&&myRank<=3));
+  mrc.classList.remove('pop');void mrc.offsetWidth;mrc.classList.add('pop');
+  mrc.innerHTML='<div class="rank-lbl">نتیجه تو</div>'
+    +(rs.emoji?'<div style="font-size:2.6rem;line-height:1;margin:.2rem 0">'+rs.emoji+'</div>':'')
+    +'<div class="rank-num">رتبه '+fa(myRank)+'</div>'
+    +'<div class="rank-score">'+fa(String(totals[myId]||0))+' امتیاز اعتبار</div>';
+  document.getElementById('dr-winner-name').textContent=w?w.name:'—';
+  document.getElementById('dr-winner-pts').textContent=fa(String(totals[w?w.id:'']||0))+' امتیاز اعتبار';
+  drBoard(s,'dr-final-board',w?w.id:null);
+  var isHost=myId===s.host_id;
+  document.getElementById('btn-dr-play-again').classList.toggle('hidden',!isHost);
+  document.getElementById('dr-ended-wait').classList.toggle('hidden',isHost);
+  document.getElementById('dr-again-picker').classList.toggle('hidden',!isHost);
+}
+
+document.getElementById('btn-dr-launch').onclick=function(){send({action:'dr_launch'});};
+document.getElementById('btn-dr-finish').onclick=function(){send({action:'dr_finish'});};
+document.getElementById('btn-dr-next').onclick=function(){send({action:'dr_next'});};
+document.getElementById('btn-dr-play-again').onclick=function(){send({action:'dr_play_again',seconds:againDrMins*60});};
+document.getElementById('btn-dr-exit').onclick=function(){send({action:'return_to_lobby'});};
+
 function escHtml(s){
   return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
@@ -1484,9 +2436,7 @@ function renderActing(s){
 
 function renderWatching(s){
   show('watching');
-  var color=pcolor(s.players,s.actor_id);
-  var av=document.getElementById('watching-av');
-  av.style.background=color;av.textContent=s.actor_name.charAt(0);
+  document.getElementById('watching-av').innerHTML=avatar(s.players,s.actor_id,'md');
   document.getElementById('watching-name').textContent=s.actor_name;
   document.getElementById('watching-sentence').textContent='«'+s.sentence+'»';
   voterDots(s.players,s.actor_id,s.guessed_ids||[],'watching-dots');
@@ -1552,7 +2502,7 @@ function renderReveal(s){
 function launchConfetti(){
   var wrap=document.getElementById('confetti-wrap');
   wrap.innerHTML='';
-  var colors=['#818cf8','#f472b6','#34d399','#fb923c','#facc15','#38bdf8','#f87171','#a78bfa','#fff'];
+  var colors=['#E9C46A','#F7DFA0','#A8822F','#6E0E22','#F3E7CE','#E8674E','#FF4D8D','#74D0E6','#F2A13C'];
   for(var i=0;i<90;i++){
     var el=document.createElement('div');
     var size=5+Math.random()*8;
@@ -1581,14 +2531,15 @@ function renderEnded(s){
 
   // ── personal rank card (top of screen, prominent) ──
   var rankStyles=[
-    {bg:'linear-gradient(135deg,#f59e0b,#fbbf24)',emoji:'🥇',txt:'قهرمان!'},
-    {bg:'linear-gradient(135deg,#64748b,#94a3b8)',emoji:'🥈',txt:'نقره!'},
-    {bg:'linear-gradient(135deg,#92400e,#b45309)',emoji:'🥉',txt:'برنز!'},
+    {bg:'linear-gradient(180deg,#F8D06E,#E9C46A 55%,#A8822F)',emoji:'🥇',txt:'قهرمان!'},
+    {bg:'linear-gradient(180deg,#E8E2D4,#B9B2A4 55%,#8A8377)',emoji:'🥈',txt:'نقره!'},
+    {bg:'linear-gradient(180deg,#D89A6A,#B06B3C 55%,#7A4520)',emoji:'🥉',txt:'برنز!'},
   ];
-  var rs=myRank>=1&&myRank<=3?rankStyles[myRank-1]:{bg:'rgba(255,255,255,.06)',emoji:'',txt:'بازی تموم شد'};
+  var rs=myRank>=1&&myRank<=3?rankStyles[myRank-1]:{bg:'linear-gradient(180deg,#2C0B1F,#22091A)',emoji:'',txt:'بازی تموم شد'};
   var mrc=document.getElementById('my-rank-card');
   mrc.style.background=rs.bg;
   mrc.classList.remove('pop');void mrc.offsetWidth;mrc.classList.add('pop');
+  mrc.classList.toggle('rank-plain',!(myRank>=1&&myRank<=3));
   mrc.innerHTML=
     '<div class="rank-lbl">نتیجه تو</div>'
     +(rs.emoji?'<div style="font-size:2.6rem;line-height:1;margin:.2rem 0">'+rs.emoji+'</div>':'')
@@ -1598,7 +2549,7 @@ function renderEnded(s){
   // ── winner card ──
   var wc=document.getElementById('winner-card');
   var wcolor=pcolor(s.players,w.id);
-  wc.style.backgroundImage='linear-gradient(135deg,'+wcolor+','+wcolor+'aa,'+wcolor+')';
+  wc.style.borderColor=wcolor;
   wc.classList.remove('pop');void wc.offsetWidth;wc.classList.add('pop');
   document.getElementById('winner-name').textContent=w.name;
   document.getElementById('winner-score').textContent=fa(w.score)+' امتیاز';
@@ -1612,28 +2563,82 @@ function renderEnded(s){
   document.getElementById('again-rounds-picker').classList.toggle('hidden',!isHost);
 }
 
-// ── Buttons ──────────────────────────────────────────
-document.getElementById('btn-create').onclick=async function(){
-  var name=document.getElementById('home-name').value.trim();
-  if(!name){showErr('اول اسمت رو بنویس');return;}
-  var r=await fetch('/api/create',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name})});
-  var d=await r.json();
-  myId=d.player_id;myRoomId=d.room_id;saveSession(myRoomId,myId);connectWS(myRoomId,myId);
-};
-document.getElementById('btn-join').onclick=async function(){
-  var name=document.getElementById('home-name').value.trim();
+// ══════════════════════════════════════════════════
+// ورود: اول کد، بعد اسم
+// ══════════════════════════════════════════════════
+var NAME_KEY='fenderesky_name';
+function rememberedName(){try{return localStorage.getItem(NAME_KEY)||'';}catch(e){return '';}}
+function rememberName(n){try{localStorage.setItem(NAME_KEY,n);}catch(e){}}
+
+// کد رو نگه می‌داریم و می‌ریم مرحلهٔ اسم
+function goToNameStep(code){
+  pendingCode=code;
+  // ورود به این صفحه همیشه دکمه رو زنده می‌کنه — بعد از یک ورود موفق
+  // دکمه غیرفعال می‌موند و دفعهٔ بعد بدون رفرش کار نمی‌کرد
+  document.getElementById('btn-name-go').disabled=false;
+  document.getElementById('name-context').textContent=code?'داری وارد اتاق می‌شی':'داری یه اتاق جدید می‌سازی';
+  document.getElementById('name-code').textContent=code||'';
+  var inp=document.getElementById('home-name');
+  inp.value=rememberedName();
+  show('name');
+  setTimeout(function(){inp.focus&&inp.focus();},150);
+}
+
+document.getElementById('btn-create').onclick=function(){goToNameStep(null);};
+document.getElementById('btn-join').onclick=function(){
   var code=document.getElementById('join-code').value.trim().toUpperCase();
-  if(!name){showErr('اول اسمت رو بنویس');return;}
   if(code.length!==4){showErr('کد اتاق ۴ حرفه');return;}
-  var r=await fetch('/api/join/'+code,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name})});
-  var d=await r.json();
-  if(d.error){showErr(d.error);return;}
-  myId=d.player_id;myRoomId=d.room_id;saveSession(myRoomId,myId);connectWS(myRoomId,myId);
+  goToNameStep(code);
 };
-document.getElementById('join-code').addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('btn-join').click();});
+document.getElementById('btn-name-back').onclick=function(){pendingCode=null;show('home');};
+
+// کد رو خودکار بزرگ می‌کنیم و با پر شدن می‌ریم جلو
+var codeInput=document.getElementById('join-code');
+codeInput.addEventListener('input',function(){
+  this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(this.value.length===4)document.getElementById('btn-join').click();
+});
+codeInput.addEventListener('keydown',function(e){if(e.key==='Enter')document.getElementById('btn-join').click();});
+
+document.getElementById('btn-name-go').onclick=async function(){
+  var btn=this;
+  var name=document.getElementById('home-name').value.trim();
+  if(!name){showNameErr('اسمت رو بنویس');return;}
+  rememberName(name);
+  btn.disabled=true;
+  try{
+    var url=pendingCode?('/api/join/'+pendingCode):'/api/create';
+    var r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:name})});
+    var d=await r.json();
+    if(d.error){showNameErr(d.error);btn.disabled=false;return;}
+    myId=d.player_id;myRoomId=d.room_id;saveSession(myRoomId,myId);connectWS(myRoomId,myId);
+    // لینک دعوت رو از نوار آدرس پاک می‌کنیم تا رفرش دوباره اتاق نسازه
+    if(location.search)history.replaceState(null,'',location.pathname);
+  }catch(e){
+    showNameErr('یه مشکلی پیش اومد — دوباره امتحان کن');btn.disabled=false;
+  }
+};
+document.getElementById('home-name').addEventListener('keydown',function(e){
+  if(e.key==='Enter')document.getElementById('btn-name-go').click();
+});
+
+// ── دعوت رفیقا ──────────────────────────────────────
+function inviteLink(){return location.origin+'/?c='+(myRoomId||'');}
+document.getElementById('btn-share').onclick=async function(){
+  if(!myRoomId)return;
+  var link=inviteLink();
+  var text='بیا فندرسکی بازی کنیم! کد اتاق: '+myRoomId;
+  if(navigator.share&&window.isSecureContext){
+    try{await navigator.share({title:'فندرسکی',text:text,url:link});return;}
+    catch(e){if(e&&e.name==='AbortError')return;}
+  }
+  var ok=await copyText(text+'\n'+link);
+  toast(ok?'لینک دعوت کپی شد!':link);
+};
 document.getElementById('btn-start').onclick=function(){
   if(currentMode==='who') send({action:'start',rounds:selectedWhoRounds});
   else if(currentMode==='wl') send({action:'start',rounds:selectedWlRounds});
+  else if(currentMode==='dr') send({action:'start',seconds:selectedDrMins*60});
   else send({action:'start',rounds_per_player:selectedRounds});
 };
 document.getElementById('btn-actor-done').onclick=function(){send({action:'actor_done'});};
@@ -1645,7 +2650,7 @@ document.getElementById('btn-who-launch').onclick=function(){
 };
 document.getElementById('btn-who-next').onclick=function(){send({action:'who_next'});};
 document.getElementById('btn-who-play-again').onclick=function(){send({action:'who_play_again',rounds:againWhoRounds});};
-document.getElementById('btn-who-exit').onclick=doExit;
+document.getElementById('btn-who-exit').onclick=function(){send({action:'return_to_lobby'});};
 
 // ── خط کیه؟ buttons ─────────────────────────────────
 document.getElementById('btn-wl-submit').onclick=function(){
@@ -1664,18 +2669,30 @@ document.getElementById('btn-wl-skip-to-vote').onclick=function(){
 };
 document.getElementById('btn-wl-next').onclick=function(){send({action:'wl_next'});};
 document.getElementById('btn-wl-play-again').onclick=function(){send({action:'wl_play_again',rounds:againWlRounds});};
-document.getElementById('btn-wl-exit').onclick=doExit;
+document.getElementById('btn-wl-exit').onclick=function(){send({action:'return_to_lobby'});};
 
 function showErr(msg){
   var el=document.getElementById('home-error');
   el.textContent=msg;el.style.display='block';
   setTimeout(function(){el.style.display='none';},3000);
 }
+function showNameErr(msg){
+  var el=document.getElementById('name-error');
+  el.textContent=msg;el.style.display='block';
+  setTimeout(function(){el.style.display='none';},3000);
+}
 
-// ── Session restore ──────────────────────────────────
+// ── شروع: بازگشت به بازی قبلی، یا لینک دعوت ─────────
 (function(){
   var sess=loadSession();
-  if(sess&&sess.r&&sess.p){myId=sess.p;myRoomId=sess.r;connectWS(myRoomId,myId);}
+  if(sess&&sess.r&&sess.p){myId=sess.p;myRoomId=sess.r;connectWS(myRoomId,myId);return;}
+  // لینک دعوت: /?c=ABCD — مستقیم می‌ره سراغ اسم
+  var m=/[?&]c=([A-Za-z0-9]{4})\b/.exec(location.search);
+  if(m){
+    var code=m[1].toUpperCase();
+    document.getElementById('join-code').value=code;
+    goToNameStep(code);
+  }
 })();
 </script>
 </body>
